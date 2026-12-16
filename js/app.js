@@ -27,7 +27,6 @@ const App = {
         this.setupInteractiveCanvas();
         this.setupMobileCorners();
         this.setupGyroscopeTracker();
-        this.setupFaceAnimation();
         this.setupAbstractShapes();
         this.setupScrollToTop();
 
@@ -208,8 +207,16 @@ const App = {
         const caption = document.getElementById('face-caption');
         if (!container) return;
 
-        const glasses = container.querySelectorAll('.face-glass');
+        const glasses = [...container.querySelectorAll('.face-glass')];
         if (glasses.length === 0) return;
+        const readyGlasses = [];
+        for (const image of glasses) {
+            if (image.dataset.src) {
+                image.fetchPriority = 'low';
+                image.src = image.dataset.src;
+            }
+            image.decode().then(() => readyGlasses.push(image), () => {});
+        }
 
         const webMessages = [
             "Nice, I will wear this from now on!",
@@ -245,7 +252,7 @@ const App = {
 
         let webIdx = 0;
         let mwebIdx = 0;
-        let activeIndex = 0;
+        let activeGlass = container.querySelector('.face-glass.active');
         let isHovered = false;
 
         // Set initial mobile text if needed
@@ -270,11 +277,11 @@ const App = {
         });
 
         const pickRandomGlass = () => {
-            glasses[activeIndex].classList.remove('active');
-            let newIndex = Math.floor(Math.random() * glasses.length);
-            if (newIndex === activeIndex) newIndex = (newIndex + 1) % glasses.length;
-            activeIndex = newIndex;
-            glasses[activeIndex].classList.add('active');
+            const available = readyGlasses.filter(image => image !== activeGlass);
+            if (!available.length) return;
+            activeGlass?.classList.remove('active');
+            activeGlass = available[Math.floor(Math.random() * available.length)];
+            activeGlass.classList.add('active');
         };
 
         setInterval(() => {
@@ -416,7 +423,7 @@ const App = {
                     <div class="view-btn">View Work &rarr;</div>
                 </div>
                 <div class="case-image-wrapper">
-                    <img src="${study.image}" alt="${study.title}" class="case-image" loading="lazy">
+                    <img src="${study.image}" alt="${study.title}" class="case-image" loading="lazy" fetchpriority="low">
                 </div>
             `;
             container.appendChild(el);
@@ -439,7 +446,7 @@ const App = {
             const tagsHtml = tags.map(t => `<span>${t}</span>`).join('');
 
             el.innerHTML = `
-                <div class="project-bg" style="background-image: url('${imgSrc}')"></div>
+                <img class="project-bg" src="${imgSrc}" alt="" loading="lazy" decoding="async" fetchpriority="low">
                 <div class="project-gradient"></div>
                 <div class="project-dots dotted-bg"></div>
                 <div class="project-overlay">
@@ -862,9 +869,7 @@ class InteractiveGrid {
     }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-    App.init();
-
+function loadParticleBackground() {
     const library = document.createElement('script');
     library.src = 'js/three.min.js';
     library.fetchPriority = 'low';
@@ -874,4 +879,39 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.append(background);
     }, { once: true });
     document.body.append(library);
+}
+
+async function revealFirstFold() {
+    const loader = document.querySelector('.home-loader');
+    if (!loader || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const images = [...document.querySelectorAll('img[data-first-fold]')];
+    const input = new AbortController();
+    let deadline;
+    let settled = 0;
+    const ready = Promise.allSettled(images.map(image => image.decode().finally(() => {
+        settled++;
+        if (!input.signal.aborted) loader.style.setProperty('--intro-progress', .12 + .88 * settled / images.length);
+    }))).then(() => true);
+    const interrupted = new Promise(resolve => {
+        const skip = () => resolve(false);
+        deadline = setTimeout(skip, 1750);
+        for (const event of ['pointerdown', 'keydown']) {
+            window.addEventListener(event, skip, { capture: true, once: true, signal: input.signal });
+        }
+    });
+
+    const complete = await Promise.race([ready, interrupted]);
+    clearTimeout(deadline);
+    input.abort();
+    if (complete) await new Promise(resolve => setTimeout(resolve, 140));
+    loader.classList.add('is-leaving');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    App.init();
+    revealFirstFold().finally(() => {
+        App.setupFaceAnimation();
+        loadParticleBackground();
+    });
 });

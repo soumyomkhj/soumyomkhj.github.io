@@ -39,6 +39,12 @@
 
 <body>
 
+    <div class="home-loader" aria-hidden="true">
+        <div class="home-loader-fill"></div>
+        <img src="img/soumyomkhj.svg" alt="" class="home-loader-mark">
+    </div>
+    <noscript><style>.home-loader { display: none; }</style></noscript>
+
     <!-- Frame overlays -->
     <div class="ui-frame">
         <div class="frame-line f-top"></div>
@@ -48,7 +54,7 @@
 
         <a href="chroma.html" class="corner tl" id="header-logo" style="text-decoration:none;">
             <div class="logo-square" id="corner-shape"></div>
-            <img src="img/grad.png" class="logo-face" alt="Soumyo Face">
+            <img src="img/grad.webp" class="logo-face" alt="Soumyo Face">
         </a>
 
         <div class="corner tr" id="header-nav">
@@ -148,7 +154,7 @@
             <section id="hero">
                 <picture>
                     <source srcset="img/soumyo-m.svg" media="(max-width: 600px)">
-                    <img src="img/soumyo.svg" class="hero-title" alt="I'm Soumyo">
+                    <img src="img/soumyo.svg" class="hero-title" data-first-fold fetchpriority="high" alt="I'm Soumyo">
                 </picture>
                 <div class="hero-split">
                     <div class="hero-desc-container dotted-bg">
@@ -162,18 +168,18 @@
                     <div class="hero-image-container">
                         <div id="face-caption">Hover to pick a frame for me.</div>
                         <div class="avatar-stack" id="hero-face-anim">
-                            <img src="img/face/Face.png" class="hero-image face-base" alt="Soumyo Portrait">
-                            <img src="img/face/glass_1.png" class="hero-image face-glass active" alt="glasses">
-                            <img src="img/face/glass_2.png" class="hero-image face-glass" alt="glasses">
-                            <img src="img/face/glass_3.png" class="hero-image face-glass" alt="glasses">
-                            <img src="img/face/glass_4.png" class="hero-image face-glass" alt="glasses">
-                            <img src="img/face/glass_5.png" class="hero-image face-glass" alt="glasses">
-                            <img src="img/face/glass_6.png" class="hero-image face-glass" alt="glasses">
-                            <img src="img/face/glass_7.png" class="hero-image face-glass" alt="glasses">
-                            <img src="img/face/glass_8.png" class="hero-image face-glass" alt="glasses">
-                            <img src="img/face/glass_9.png" class="hero-image face-glass" alt="glasses">
-                            <img src="img/face/glass_10.png" class="hero-image face-glass" alt="glasses">
-                            <img src="img/face/glass_11.png" class="hero-image face-glass" alt="glasses">
+                            <img src="img/face/Face.webp" width="439" height="439" class="hero-image face-base" data-first-fold fetchpriority="high" alt="Soumyo Portrait">
+                            <img src="img/face/glass_1.webp" class="hero-image face-glass active" data-first-fold alt="">
+                            <img data-src="img/face/glass_2.webp" class="hero-image face-glass" alt="">
+                            <img data-src="img/face/glass_3.webp" class="hero-image face-glass" alt="">
+                            <img data-src="img/face/glass_4.webp" class="hero-image face-glass" alt="">
+                            <img data-src="img/face/glass_5.webp" class="hero-image face-glass" alt="">
+                            <img data-src="img/face/glass_6.webp" class="hero-image face-glass" alt="">
+                            <img data-src="img/face/glass_7.webp" class="hero-image face-glass" alt="">
+                            <img data-src="img/face/glass_8.webp" class="hero-image face-glass" alt="">
+                            <img data-src="img/face/glass_9.webp" class="hero-image face-glass" alt="">
+                            <img data-src="img/face/glass_10.webp" class="hero-image face-glass" alt="">
+                            <img data-src="img/face/glass_11.webp" class="hero-image face-glass" alt="">
                         </div>
                     </div>
                 </div>
