@@ -49,6 +49,9 @@ export function createJourneyLayer(renderer) {
     let turnX = 0;
     let turnY = 0;
     let lastTime;
+    let idleTime = 0;
+    const focus = { visible: false, x: 0, y: 0, phase: 0 };
+    window.journeyFocus = focus;
 
     function shape(phase, t) {
         const a = Math.PI * 2 * t;
@@ -94,19 +97,34 @@ export function createJourneyLayer(renderer) {
         };
         const image = element.querySelector('img');
         image.decode().then(() => {
-            paperCanvas.width = 800;
-            const ratio = image.naturalWidth / image.naturalHeight;
-            paperCanvas.height = Math.round(784 / ratio + 70);
-            const ctx = paperCanvas.getContext('2d');
-            ctx.fillStyle = '#ebd9cd';
-            ctx.fillRect(0, 0, paperCanvas.width, paperCanvas.height);
-            ctx.drawImage(image, 8, 8, 784, 784 / ratio);
-            ctx.fillStyle = '#1a282c';
-            ctx.font = '22px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText(element.querySelector('figcaption').textContent, 400, paperCanvas.height - 22);
-            paperTexture.needsUpdate = true;
-            motion.ready = true;
+            const caption = element.querySelector('figcaption');
+            const paintPaper = () => {
+                const width = element.offsetWidth;
+                const height = element.offsetHeight;
+                if (!width || !height) return;
+                // Match the DOM dimensions so differently sized photographs
+                // retain the same caption size and the same 30px caption band.
+                const scale = 3;
+                paperCanvas.width = Math.ceil(width * scale);
+                paperCanvas.height = Math.ceil(height * scale);
+                const ctx = paperCanvas.getContext('2d');
+                ctx.scale(scale, scale);
+                ctx.fillStyle = '#ebd9cd';
+                ctx.fillRect(0, 0, width, height);
+                ctx.drawImage(image, image.offsetLeft, image.offsetTop, image.offsetWidth, image.offsetHeight);
+                const type = getComputedStyle(caption);
+                ctx.fillStyle = '#1a282c';
+                ctx.font = `${type.fontWeight} ${type.fontSize} ${type.fontFamily}`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(caption.textContent, width / 2, caption.offsetTop + caption.offsetHeight / 2,
+                    width - 16);
+                paperTexture.needsUpdate = true;
+                motion.ready = true;
+            };
+            paintPaper();
+            new ResizeObserver(paintPaper).observe(element);
+            document.fonts?.ready.then(paintPaper);
         }).catch(() => {});
         element.addEventListener('pointerenter', () => { motion.hovered = true; });
         element.addEventListener('pointerleave', () => { motion.hovered = false; });
@@ -118,7 +136,6 @@ export function createJourneyLayer(renderer) {
                 .5 - (event.clientY - grabRect.top) / grabRect.height);
             motion.start.set(event.clientX - motion.target.x, event.clientY - motion.target.y);
             element.setPointerCapture(event.pointerId);
-            element.style.zIndex = 20;
         });
         element.addEventListener('pointermove', event => {
             if (event.pointerType !== 'touch' && motion.pointerId === null) {
@@ -186,6 +203,7 @@ export function createJourneyLayer(renderer) {
     return function renderJourney(time) {
         const dt = lastTime === undefined ? 1 / 60 : Math.min(.05, Math.max(0, time - lastTime));
         lastTime = time;
+        focus.visible = false;
         updatePhotos(dt);
         if (!section.classList.contains('is-enhanced') || compact.matches) return;
         const bounds = stage.getBoundingClientRect();
@@ -196,6 +214,8 @@ export function createJourneyLayer(renderer) {
         const top = Math.max(bounds.top, clip.top);
         const bottom = Math.min(bounds.bottom, clip.bottom);
         if (right <= left || bottom <= top || !view.width || !view.height) return;
+        const resting = reduced.matches;
+        if (!resting) idleTime += dt;
 
         if (viewportWidth !== view.width || viewportHeight !== view.height) {
             viewportWidth = view.width;
@@ -278,15 +298,22 @@ export function createJourneyLayer(renderer) {
         turnX += ((reduced.matches ? 0 : state.y) - turnX) * .08;
         turnY += ((reduced.matches ? 0 : state.x) - turnY) * .08;
         const radius = Math.min(bounds.width * .25, bounds.height * .3, 220);
-        model.scale.setScalar(radius);
+        model.scale.setScalar(radius * (1 + (reduced.matches ? 0 : Math.sin(idleTime * .7) * .025)));
         model.position.set(left - view.left + bounds.width * .73 - view.width / 2,
             view.top - top + (view.height - bounds.height) / 2 + Math.min(70, bounds.height * .08), 0);
         // The central form stays anchored; the surrounding interface fragments
         // revolve around it as the journey progresses.
-        model.rotation.set(turnX * .12, turnY * .14, state.active * .08);
+        model.rotation.set(turnX * .12 + (reduced.matches ? 0 : Math.sin(idleTime * .31) * .22),
+            turnY * .14 + (reduced.matches ? 0 : idleTime * .14),
+            state.active * .08 + (reduced.matches ? 0 : Math.sin(idleTime * .23) * .12));
+        // Publish the sculpture's screen-space pivot for the particle camera.
+        focus.visible = !resting;
+        focus.x = model.position.x / (view.width / 2);
+        focus.y = model.position.y / (view.height / 2);
+        focus.phase = idleTime;
         world.rotation.set(0, 0, reduced.matches ? state.active * .08 : time * .08 + state.active * .16);
         world.scale.setScalar(1 + state.active * .06);
-        material.opacity = state.converged ? .02 : state.active === 2 ? .2 : .15;
+        material.opacity = state.converged ? .12 : state.active === 2 ? .2 : .15;
         world.position.copy(model.position);
         world.scale.setScalar(radius);
         uiMaterial.opacity = state.active === 2 ? .16 : .1;

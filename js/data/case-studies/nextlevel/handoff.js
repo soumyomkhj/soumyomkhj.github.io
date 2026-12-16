@@ -6,9 +6,9 @@ const identity = [1, 0, 0, 1, 0, 0];
 const rgba = ({ r, g, b, a = 1 }, opacity = 1) =>
     `rgba(${Math.round(r * 255)},${Math.round(g * 255)},${Math.round(b * 255)},${a * opacity})`;
 
-export function loadGroup(group) {
+export function loadGroup(group, version = '') {
     if (!downloads.has(group)) {
-        downloads.set(group, fetch(new URL(group + '.json', assetDirectory))
+        downloads.set(group, fetch(new URL(group + '.json' + (version ? '?v=' + encodeURIComponent(version) : ''), assetDirectory))
             .then(response => {
                 if (!response.ok) throw new Error('Could not load NextLevel ' + group);
                 return response.json();

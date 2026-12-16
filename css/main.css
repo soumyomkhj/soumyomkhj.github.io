@@ -861,11 +861,12 @@ main {
 .cases-grid {
     display: flex;
     flex-direction: column;
+    border-top: 1px solid var(--frame-color);
 }
 
 .case-card {
     display: grid;
-    grid-template-columns: 1fr 2.5fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr);
     border-bottom: 1px solid var(--frame-color);
     min-height: 40vh;
     text-decoration: none;
@@ -873,11 +874,14 @@ main {
 }
 
 .case-card:nth-child(even) {
-    grid-template-columns: 2.5fr 1fr;
+    grid-template-columns: minmax(0, 2.5fr) minmax(0, 1fr);
 }
 
 .case-card-content {
     padding: 60px;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -936,6 +940,8 @@ main {
 .case-image-wrapper {
     position: relative;
     overflow: hidden;
+    min-width: 0;
+    contain: inline-size;
 }
 
 .case-image {
@@ -957,6 +963,7 @@ main {
 }
 
 /* Journey */
+
 .journey {
     position: relative;
     border-top: 1px solid var(--frame-color);
@@ -1153,7 +1160,7 @@ main {
 .journey-photo:hover img,
 .journey-photo:focus-visible img,
 .journey-photo:active img { filter: none; }
-.journey-photo figcaption { height: 30px; display: grid; place-items: center; font-size: .76rem; }
+.journey-photo figcaption { height: 30px; display: grid; place-items: center; font-size: .95rem; font-weight: 500; }
 .journey-photo-one { left: 5%; top: 8%; --base-rotation: -8deg; }
 .journey-photo-two { right: 5%; top: 42%; --base-rotation: 7deg; }
 .journey-photo-hint { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); white-space: nowrap; font-size: .75rem; opacity: .62; pointer-events: none; }
@@ -1696,7 +1703,7 @@ main {
 
     .case-card,
     .case-card:nth-child(even) {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .case-card:nth-child(even) .case-card-content,

@@ -3,7 +3,7 @@ import { sendDemo } from './send.js';
 import { receiveDemo } from './receive.js';
 import { onboardingDemo, profileDemo } from './secondary.js';
 import { mountPersonas } from './personas.js';
-import { mountHero } from './hero.js';
+import { mountHero } from './hero.js?v=kudos-chat-7';
 import { mountBadgeCluster } from './badge-cluster.js';
 
 const demos = { send: sendDemo, receive: receiveDemo, profile: profileDemo, onboarding: onboardingDemo };

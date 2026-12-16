@@ -127,13 +127,12 @@ const App = {
         if (!section || !wrapper) return;
         const stage = section.querySelector('.journey-stage');
         const panels = [...section.querySelectorAll('.journey-panel')];
-        const steps = [...section.querySelectorAll('.journey-step')];
+        const steps = [...section.querySelectorAll('.journey-step[data-step]')];
         const badge = section.querySelector('.journey-badge');
         const now = section.querySelector('.journey-now');
         const reduced = matchMedia('(prefers-reduced-motion: reduce)');
         const state = { active: 0, progress: 0, x: 0, y: 0, converged: false };
         window.journeyState = state;
-        let layer = 2;
         const photoPositions = [
             [12, 16, -7], [51, 29, 6], [34, 10, -3],
             [25, 41, 8], [31, 7, 9], [19, 36, 2]
@@ -165,7 +164,13 @@ const App = {
             };
             if (image.complete) sizePhoto();
             else image.addEventListener('load', sizePhoto, { once: true });
-            const bringForward = () => { photo.style.zIndex = ++layer; };
+            const bringForward = () => {
+                const top = Math.max(...photos.map(item => Number(item.style.zIndex) || 0));
+                photo.style.zIndex = top + 1;
+            };
+            photo.addEventListener('pointerdown', event => {
+                if (event.isPrimary && (event.pointerType !== 'mouse' || event.button === 0)) bringForward();
+            });
             photo.addEventListener('click', bringForward);
             photo.addEventListener('keydown', event => {
                 if (event.key !== 'Enter' && event.key !== ' ') return;
@@ -445,7 +450,24 @@ const App = {
             'Keep looking closer.',
             'Plot twist: still me.'
         ];
-        const state = { element, caption, frames, selected: 0, x: 0, y: 0, hovered: false };
+        const state = { element, caption, frames, selected: 0, x: 0, y: 0, hovered: false, gazeX: 0, gazeY: 0 };
+        let gazePointer;
+        const updateGaze = () => {
+            if (!gazePointer) return;
+            const rect = element.getBoundingClientRect();
+            state.gazeX = Math.tanh((gazePointer.x - rect.left - rect.width / 2) / Math.max(rect.width, innerWidth * .3));
+            state.gazeY = Math.tanh((gazePointer.y - rect.top - rect.height / 2) / Math.max(rect.height, innerHeight * .3));
+        };
+        window.addEventListener('pointermove', event => {
+            if (event.pointerType !== 'mouse') return;
+            gazePointer = { x: event.clientX, y: event.clientY };
+            updateGaze();
+        }, { passive: true });
+        document.getElementById('scroll-wrapper')?.addEventListener('scroll', updateGaze, { passive: true });
+        window.addEventListener('resize', updateGaze);
+        const resetGaze = () => { gazePointer = null; state.gazeX = state.gazeY = 0; };
+        document.documentElement.addEventListener('pointerleave', resetGaze);
+        window.addEventListener('blur', resetGaze);
         const ready = new Set();
         let webIdx = 0;
         let mwebIdx = 0;
@@ -659,6 +681,8 @@ const App = {
             `;
             container.appendChild(el);
         });
+        import('./case-previews.js?v=11').then(({ mountCasePreviews }) => mountCasePreviews(container))
+            .catch(error => console.warn('Case previews are using their still images.', error));
     },
 
     renderProjects() {
@@ -1106,20 +1130,22 @@ function loadParticleBackground(portrait) {
     library.fetchPriority = 'low';
     library.addEventListener('load', () => {
         const background = document.createElement('script');
-        background.src = 'js/three-hero.js?v=journey-preview';
+        background.src = 'js/three-hero.js?v=journey-idle-orbit';
         background.addEventListener('load', async () => {
             const experience = window.threeGlobalExperience;
             if (!experience) return;
+            import('./three-cta-arrows.js?v=1').then(({ mountCTAArrows }) => mountCTAArrows())
+                .catch(error => console.warn('CTA arrows are using their text fallback.', error));
             if (portrait) {
                 try {
-                    const { createPortraitLayer } = await import('./three-face.js?v=resume-face-clicks');
+                    const { createPortraitLayer } = await import('./three-face.js?v=relief-lighting-3');
                     experience.portraitLayer = await createPortraitLayer(experience.renderer, portrait);
                 } catch (error) {
                     console.warn('The portrait is using its image fallback.', error);
                 }
             }
             try {
-                const { createJourneyLayer } = await import('./three-journey.js?v=hover-corner-paper-4');
+                const { createJourneyLayer } = await import('./three-journey.js?v=photo-stacking');
                 experience.journeyLayer = createJourneyLayer(experience.renderer);
             } catch (error) {
                 console.warn('The journey is using its layout fallback.', error);

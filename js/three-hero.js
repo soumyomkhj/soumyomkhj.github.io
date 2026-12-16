@@ -47,6 +47,13 @@
             this.camera = new THREE.PerspectiveCamera(55, this.width / this.height, 1, 4000);
             this.camera.position.set(0, 240, 560);
             this.camera.lookAt(0, -30, 0);
+            this.baseCameraPosition = this.camera.position.clone();
+            this.journeyOrbit = 0;
+            this.orbitPivot = new THREE.Vector3();
+            this.orbitLook = new THREE.Vector3();
+            this.orbitRotation = new THREE.Quaternion();
+            this.orbitEuler = new THREE.Euler();
+            this.reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
             this.renderer = new THREE.WebGLRenderer({
                 alpha: true,
@@ -335,9 +342,9 @@
                 const targetCamY = 240 + this.mouse.y * 65 - (this.scrollVel * 1.8);
                 const targetCamX = this.mouse.x * 130;
 
-                this.camera.position.x += (targetCamX - this.camera.position.x) * 0.08;
-                this.camera.position.y += (targetCamY - this.camera.position.y) * 0.08;
-                this.camera.position.z += (targetCamZ - this.camera.position.z) * 0.08;
+                this.baseCameraPosition.lerp(new THREE.Vector3(targetCamX, targetCamY, targetCamZ), .08);
+                this.camera.position.copy(this.baseCameraPosition);
+                this.camera.up.set(0, 1, 0);
 
                 // Look slightly ahead down the path
                 this.camera.lookAt(
@@ -345,6 +352,25 @@
                     -20,
                     this.camera.position.z - 450
                 );
+                const focus = window.journeyFocus;
+                this.journeyOrbit += ((focus?.visible && !this.reducedMotion.matches ? 1 : 0) - this.journeyOrbit) * .035;
+                if (focus && this.journeyOrbit > .001 && !this.reducedMotion.matches) {
+                    // Unproject the line's position, then orbit both the camera and
+                    // its aim around that pivot so the background follows the form.
+                    this.camera.updateMatrixWorld();
+                    this.orbitPivot.set(focus.x, focus.y, .5).unproject(this.camera)
+                        .sub(this.camera.position).normalize().multiplyScalar(500).add(this.camera.position);
+                    this.orbitLook.set(this.camera.position.x * .3, -20, this.camera.position.z - 450);
+                    const phase = focus.phase;
+                    this.orbitEuler.set(Math.sin(phase * .31) * .06 * this.journeyOrbit,
+                        Math.sin(phase * .14) * .24 * this.journeyOrbit,
+                        Math.sin(phase * .23) * .025 * this.journeyOrbit);
+                    this.orbitRotation.setFromEuler(this.orbitEuler);
+                    this.camera.position.sub(this.orbitPivot).applyQuaternion(this.orbitRotation).add(this.orbitPivot);
+                    this.orbitLook.sub(this.orbitPivot).applyQuaternion(this.orbitRotation).add(this.orbitPivot);
+                    this.camera.up.set(0, 1, 0).applyQuaternion(this.orbitRotation);
+                    this.camera.lookAt(this.orbitLook);
+                } else this.camera.up.set(0, 1, 0);
 
                 // Animate terrain vertices
                 const pos = this.particleSystem.geometry.attributes.position.array;

@@ -1,4 +1,4 @@
-import { node, phone } from './handoff.js';
+import { node, phone, loadGroup, frame } from './handoff.js';
 
 const canvas = { w: 2074, h: 1268 };
 const spacing = 888;
@@ -15,6 +15,8 @@ const lanes = [
 ];
 
 export async function mountHero(hero, signal) {
+    const stickerScreens = await loadGroup('sticker-screens', 'chat-7');
+    if (signal.aborted) return;
     const spotlight = hero.querySelector('.spotlight');
     const stage = phone(spotlight, canvas, signal);
     stage.setAttribute('aria-hidden', 'true');
@@ -24,7 +26,20 @@ export async function mountHero(hero, signal) {
         track.style.transform = `translate(${x}px, ${y}px) rotate(45deg)`;
         const tiles = screens.map((id, index) => {
             // Each handoff screen moves as one surface, including its text.
-            const tile = node('img', {
+            let tile;
+            if (stickerScreens.frames[id]) {
+                tile = node('div', { class: 'hero-brick', 'data-screen': id });
+                const { art } = frame(stickerScreens, id);
+                art.style.transform = 'scale(1.1866666667)';
+                art.style.transformOrigin = '0 0';
+                art.style.overflow = 'hidden';
+                for (const layer of [art, ...art.querySelectorAll('.nl-layer')]) {
+                    Object.assign(layer.style, { position: 'absolute', top: '0', left: '0', transformOrigin: '0 0', boxSizing: 'border-box' });
+                }
+                art.querySelectorAll('.nl-mask').forEach(mask => Object.assign(mask.style, { position: 'absolute', inset: '0' }));
+                art.querySelectorAll('.nl-text').forEach(text => { text.style.whiteSpace = 'pre-wrap'; });
+                tile.append(art);
+            } else tile = node('img', {
                 class: 'hero-brick', 'data-screen': id, alt: '', decoding: 'async',
                 width: 720, height: 1440, fetchpriority: index === 0 ? 'high' : 'auto',
                 src: new URL(id + '.webp', screenAssets).href

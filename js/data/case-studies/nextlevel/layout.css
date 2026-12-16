@@ -205,3 +205,5 @@ html[data-theme="light"] .portfolio-glow::before { opacity: var(--glow-light); }
 @media (prefers-reduced-motion: reduce) {
     .persona-pair { opacity: 1; translate: none; transition: none; }
 }
+
+#hero .hero-brick { box-shadow: none; filter: none; }
