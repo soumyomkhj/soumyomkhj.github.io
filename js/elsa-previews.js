@@ -22,6 +22,12 @@ export async function mountElsaPreview(host, signal) {
         art.style.top = '-190px';
         phone.append(art);
         row.append(phone);
+        const drift = art.animate([
+            { translate: '0 0' },
+            { translate: `0 ${index === 1 ? 24 : -24}px` }
+        ], { duration: 10000, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
+        drift.pause();
+        animations.push(drift);
         const [x, y, width, height] = game.box;
         // Highlight the authored answer tile itself; never layer another screen
         // or a separate feedback panel over the game.

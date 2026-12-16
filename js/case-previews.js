@@ -1,5 +1,5 @@
 import { mountHero } from './data/case-studies/nextlevel/hero.js?v=kudos-chat-7';
-import { mountElsaPreview } from './elsa-previews.js?v=3';
+import { mountElsaPreview } from './elsa-previews.js?v=4';
 
 export async function mountCasePreviews(container) {
     const controller = new AbortController();

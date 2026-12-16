@@ -681,7 +681,7 @@ const App = {
             `;
             container.appendChild(el);
         });
-        import('./case-previews.js?v=11').then(({ mountCasePreviews }) => mountCasePreviews(container))
+        import('./case-previews.js?v=12').then(({ mountCasePreviews }) => mountCasePreviews(container))
             .catch(error => console.warn('Case previews are using their still images.', error));
     },
 
