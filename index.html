@@ -34,7 +34,7 @@
     <meta name="twitter:image" content="https://soumyomkhj.github.io/img/link.png">
 
     <!-- Unified CSS -->
-    <link rel="stylesheet" href="css/main.css?v=first-fold">
+    <link rel="stylesheet" href="css/main.css?v=paper-photos-1">
 </head>
 
 <body>
@@ -66,6 +66,8 @@
                 <span class="sep">|</span>
                 <a href="#case-studies">Case Studies</a>
                 <span class="sep">|</span>
+                <a href="#journey">About Me</a>
+                <span class="sep">|</span>
                 <a href="#projects">Projects</a>
                 <span class="sep">|</span>
                 <a href="#testimonials" class="active">Testimonials</a>
@@ -75,6 +77,7 @@
         <div class="top-heading">
             <span class="top-heading-hello">Hello!</span>
             <span class="top-heading-name">soumyomkhj</span>
+            <span class="top-heading-message" id="resume-message" role="status"></span>
             <span class="top-heading-top">
                 <svg class="caret-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                     stroke-linecap="round" stroke-linejoin="round">
@@ -129,13 +132,15 @@
         </div>
 
         <div class="corner br" id="header-resume">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                <polyline points="14 2 14 8 20 8"></polyline>
-                <line x1="16" y1="13" x2="8" y2="13"></line>
-                <line x1="16" y1="17" x2="8" y2="17"></line>
-                <polyline points="10 9 9 9 8 9"></polyline>
-            </svg>
+            <a class="resume-trigger" href="SoumyoResume.pdf" download="Soumyoprabho Mukherjee resume.pdf" aria-label="Show a résumé note and download my résumé" aria-controls="resume-message">
+                <svg class="document-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                    <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+            </a>
             <a class="resume-text" href="SoumyoResume.pdf" target="_blank" download="Soumyoprabho Mukherjee resume.pdf">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -159,15 +164,15 @@
                 <div class="hero-split">
                     <div class="hero-desc-container dotted-bg">
                         <p class="hero-desc">
-                            Building practical website &<br />
-                            app Experiences for 8yrs.<br />
-                            Currently designing for<br />
-                            English Learners @ ELSA.
+                            Building practical website &amp;<br>
+                            app Experiences for 8yrs.
                         </p>
                     </div>
                     <div class="hero-image-container">
-                        <div id="face-caption">Hover to pick a frame for me.</div>
-                        <div class="avatar-stack" id="hero-face-anim">
+                        <div id="face-caption">Pick my frames.</div>
+                        <span class="face-status" id="face-status" role="status"></span>
+                        <a class="avatar-stack" id="hero-face-anim" href="SoumyoResume.pdf" download="Soumyoprabho Mukherjee resume.pdf"
+                            aria-label="Change my glasses and download my résumé" aria-describedby="face-caption">
                             <img src="img/face/Face.webp" width="439" height="439" class="hero-image face-base" data-first-fold fetchpriority="high" alt="Soumyo Portrait">
                             <img src="img/face/glass_1.webp" class="hero-image face-glass active" data-first-fold alt="">
                             <img data-src="img/face/glass_2.webp" class="hero-image face-glass" alt="">
@@ -180,7 +185,7 @@
                             <img data-src="img/face/glass_9.webp" class="hero-image face-glass" alt="">
                             <img data-src="img/face/glass_10.webp" class="hero-image face-glass" alt="">
                             <img data-src="img/face/glass_11.webp" class="hero-image face-glass" alt="">
-                        </div>
+                        </a>
                     </div>
                 </div>
             </section>
@@ -190,6 +195,78 @@
             <section id="case-studies">
                 <div class="cases-grid" id="cases-container">
                     <!-- Injected via JS -->
+                </div>
+            </section>
+
+            <!-- Journey -->
+            <div class="section-header journey-section-header">About Me</div>
+            <section id="journey" class="journey" aria-label="About me">
+                <div class="journey-stage">
+                    <div class="journey-heading">
+                        <span class="journey-kicker">Then → now</span>
+                        <div class="journey-steps" role="group" aria-label="Jump to a chapter">
+                            <button class="journey-step active" type="button" data-step="0" aria-label="Photography and early work" aria-current="step">01</button>
+                            <button class="journey-step" type="button" data-step="1" aria-label="Interaction design and IDC IIT Bombay">02</button>
+                            <button class="journey-step" type="button" data-step="2" aria-label="Psychology and human AI">03</button>
+                        </div>
+                    </div>
+                    <div class="journey-panels">
+                        <article class="journey-panel active" data-panel="0">
+                            <div class="journey-story">
+                                <span class="journey-index">01 / IIEST Shibpur</span>
+                                <h2>Tech taught me.<br><em>Art made me look.</em></h2>
+                                <p>IT · Photography · Graphic design</p>
+                                <div class="journey-footnote">TEDx IIEST Shibpur · GS, Catharsis</div>
+                                <div class="journey-names">Built with Probano <span>·</span> Univinks <span>·</span> Mutedspace <span>·</span> Newzera</div>
+                            </div>
+                            <div class="journey-photo-stack" role="group" aria-label="Photographs from my portfolio">
+                                <figure class="journey-photo journey-photo-one is-landscape" data-photo tabindex="0" role="button" aria-label="Bring Jhargram photo forward">
+                                    <img src="img/photo/Jhargram%203.jpg" alt="A person against a blue doorway in Jhargram" loading="lazy" decoding="async" draggable="false">
+                                    <figcaption>A little elsewhere</figcaption>
+                                </figure>
+                                <figure class="journey-photo journey-photo-two is-landscape" data-photo tabindex="0" role="button" aria-label="Bring Lepchajagat photo forward">
+                                    <img src="img/photo/Lepchajagat%201.jpg" alt="A woman holding a lantern in Lepchajagat" loading="lazy" decoding="async" draggable="false">
+                                    <figcaption>Borrowed light</figcaption>
+                                </figure>
+                                <span class="journey-photo-hint" aria-hidden="true">Drag to explore</span>
+                                <figure class="journey-photo" data-photo tabindex="0" role="button" aria-label="Bring photograph three forward">
+                                    <img src="img/photo/SPM_6566.jpg" alt="Photograph from Soumyo’s collection" loading="lazy" decoding="async" draggable="false">
+                                    <figcaption>Time, unhurried</figcaption>
+                                </figure>
+                                <figure class="journey-photo" data-photo tabindex="0" role="button" aria-label="Bring photograph four forward">
+                                    <img src="img/photo/IMG_1218.jpg" alt="Photograph from Soumyo’s collection" loading="lazy" decoding="async" draggable="false">
+                                    <figcaption>Between shores</figcaption>
+                                </figure>
+                            </div>
+                        </article>
+                        <article class="journey-panel" data-panel="1">
+                            <div class="journey-story">
+                                <span class="journey-index">02 / 2020 → 2022</span>
+                                <h2>Art <em>×</em> tech<br>became interaction.</h2>
+                                <button class="journey-badge" type="button" aria-expanded="false" aria-label="Reveal my CEED 2020 rank"><span>2020</span><strong>?</strong></button>
+                                <p>IDC IIT Bombay · M.Des Interaction Design</p>
+                            </div>
+                            <a class="journey-clay" href="detail.html?id=clay-time" aria-label="Explore Clay Time, presented at India HCI 2021">
+                                <img class="journey-clay-cover" src="img/clay-time.png" alt="Clay Time tangible interaction project" loading="lazy" decoding="async">
+                                <img class="journey-hci" src="img/india-hci-2021.png" alt="India HCI 2021" loading="lazy" decoding="async">
+                                <span>Clay Time ↗</span>
+                            </a>
+                        </article>
+                        <article class="journey-panel" data-panel="2">
+                            <div class="journey-story">
+                                <span class="journey-index">03 / Now</span>
+                                <h2>Curious about<br><em>people + AI.</em></h2>
+                                <p>Designing at ELSA · Studying psychology</p>
+                            </div>
+                            <div class="journey-now" aria-hidden="true">
+                                <span>human</span><span>observe</span><span>AI</span>
+                                <div class="journey-face-reveal">
+                                    <img src="img/face/Face.webp" alt="" loading="lazy" decoding="async">
+                                    <img src="img/face/glass_8.webp" alt="" loading="lazy" decoding="async">
+                                </div>
+                            </div>
+                        </article>
+                    </div>
                 </div>
             </section>
 
@@ -243,7 +320,7 @@
 
     <!-- Data and Application Logic -->
     <script src="js/data.js" defer></script>
-    <script src="js/app.js?v=first-fold" defer></script>
+    <script src="js/app.js?v=hover-corner-paper-4" defer></script>
     <script src="js/smooth-scroll.js" defer></script>
 
 </body>

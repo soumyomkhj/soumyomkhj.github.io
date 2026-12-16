@@ -94,8 +94,8 @@
 
             // Theme colors
             const cIvory = new THREE.Color(0xebd9cd);    // Core warm cream (#ebd9cd)
-            const cCoral = new THREE.Color(0xf27d52);    // Coral accent highlight
-            const cDark = new THREE.Color(0x2d464d);     // Deep teal tone
+            const cCoral = new THREE.Color(0xebd9cd);    // Duotone highlight
+            const cDark = new THREE.Color(0x1a282c);     // Duotone background
 
             const totalW = (this.cols - 1) * this.spacingX;
             const totalD = (this.rows - 1) * this.spacingZ;
@@ -218,7 +218,7 @@
 
             const outerGeo = new THREE.IcosahedronGeometry(outerR, 1);
             const outerMat = new THREE.MeshBasicMaterial({
-                color: 0xf27d52,
+                color: 0xebd9cd,
                 wireframe: true,
                 transparent: true,
                 opacity: 0.08
@@ -417,6 +417,8 @@
                 }
 
                 this.renderer.render(this.scene, this.camera);
+                this.portraitLayer?.(elapsed);
+                this.journeyLayer?.(elapsed);
             };
 
             animate();

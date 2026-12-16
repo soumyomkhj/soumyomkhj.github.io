@@ -19,6 +19,7 @@ const App = {
         this.renderCaseStudies();
         this.renderProjects();
         this.renderTestimonials();
+        this.setupJourney();
 
         this.setupScrollListener();
         this.setupNavLinks();
@@ -29,6 +30,7 @@ const App = {
         this.setupGyroscopeTracker();
         this.setupAbstractShapes();
         this.setupScrollToTop();
+        this.setupResumeNotes();
 
         console.log("App Initialized. Running completely on Vanilla JS and CSS.");
 
@@ -71,6 +73,198 @@ const App = {
                 });
             }
         });
+    },
+
+    setTopNote(note) {
+        const message = document.getElementById('resume-message');
+        if (!message) return;
+        message.textContent = note;
+        document.body.classList.add('has-resume-message');
+    },
+
+    clearTopNote() {
+        document.body.classList.remove('has-resume-message');
+        const message = document.getElementById('resume-message');
+        if (message) message.textContent = '';
+    },
+
+    setupResumeNotes() {
+        const corner = document.getElementById('header-resume');
+        const trigger = corner?.querySelector('.resume-trigger');
+        const message = document.getElementById('resume-message');
+        if (!trigger || !message) return;
+
+        const notes = [
+            'PDF with personality.',
+            'One page, many tabs.',
+            'Yes, I do the research.',
+            'Pixels, meet people.',
+            'Ctrl+Z is my cardio.',
+            'Built for curious eyes.',
+            'Still iterating, always.',
+            'Design is a team sport.',
+            'Ask me about the frames.',
+            'Plot twist: I love data.'
+        ];
+        let next = 0;
+        const reset = () => this.clearTopNote();
+
+        trigger.addEventListener('click', () => {
+            this.setTopNote(notes[next]);
+            next = (next + 1) % notes.length;
+        });
+        corner.addEventListener('mouseleave', reset);
+        document.addEventListener('click', event => {
+            if (!event.isTrusted) return;
+            if (!corner.contains(event.target) && !document.getElementById('hero-face-anim')?.contains(event.target)) reset();
+        });
+        document.getElementById('scroll-wrapper')?.addEventListener('scroll', reset, { passive: true });
+    },
+
+    setupJourney() {
+        const section = document.getElementById('journey');
+        const wrapper = document.getElementById('scroll-wrapper');
+        if (!section || !wrapper) return;
+        const stage = section.querySelector('.journey-stage');
+        const panels = [...section.querySelectorAll('.journey-panel')];
+        const steps = [...section.querySelectorAll('.journey-step')];
+        const badge = section.querySelector('.journey-badge');
+        const now = section.querySelector('.journey-now');
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+        const state = { active: 0, progress: 0, x: 0, y: 0, converged: false };
+        window.journeyState = state;
+        let layer = 2;
+        const photoPositions = [
+            [12, 16, -7], [51, 29, 6], [34, 10, -3],
+            [25, 41, 8], [31, 7, 9], [19, 36, 2]
+        ];
+        const compactPhotoPositions = [
+            [8, 7, -8], [50, 7, 7], [8, 48, -3],
+            [50, 48, -7], [32, 3, 9], [19, 29, 2]
+        ];
+        const photos = [...section.querySelectorAll('[data-photo]')];
+        const positionPhoto = (photo, index) => {
+            const positions = matchMedia('(max-width: 600px) and (max-height: 620px)').matches ?
+                compactPhotoPositions : photoPositions;
+            const [left, top, rotation] = positions[index % positions.length];
+            photo.style.left = `${left}%`;
+            photo.style.right = 'auto';
+            photo.style.top = `${top}%`;
+            photo.style.setProperty('--base-rotation', `${rotation}deg`);
+        };
+        photos.forEach((photo, index) => {
+            positionPhoto(photo, index);
+            photo.style.zIndex = index + 1;
+            const image = photo.querySelector('img');
+            const sizePhoto = () => {
+                if (!image.naturalWidth) return;
+                const ratio = image.naturalWidth / image.naturalHeight;
+                photo.style.setProperty('--photo-ratio', ratio);
+                photo.classList.toggle('is-portrait', ratio < 1);
+                photo.classList.toggle('is-landscape', ratio >= 1);
+            };
+            if (image.complete) sizePhoto();
+            else image.addEventListener('load', sizePhoto, { once: true });
+            const bringForward = () => { photo.style.zIndex = ++layer; };
+            photo.addEventListener('click', bringForward);
+            photo.addEventListener('keydown', event => {
+                if (event.key !== 'Enter' && event.key !== ' ') return;
+                event.preventDefault();
+                bringForward();
+            });
+        });
+        let wasVisible = false;
+        let lastPhase = -1;
+        let loaderTimer;
+        let vennTimers = [];
+        const resetVenn = () => {
+            vennTimers.forEach(clearTimeout);
+            vennTimers = [];
+            now.classList.remove('is-lit', 'is-venn', 'is-revealed');
+            state.converged = false;
+        };
+        const startVenn = () => {
+            resetVenn();
+            if (reduced.matches) {
+                now.classList.add('is-lit', 'is-venn', 'is-revealed');
+                state.converged = true;
+                return;
+            }
+            vennTimers.push(setTimeout(() => now.classList.add('is-lit'), 100));
+            vennTimers.push(setTimeout(() => now.classList.add('is-venn'), 680));
+            vennTimers.push(setTimeout(() => {
+                now.classList.add('is-revealed');
+                state.converged = true;
+            }, 1650));
+        };
+        const measureHeader = () => section.style.setProperty('--journey-header-height', `${section.previousElementSibling.offsetHeight}px`);
+        measureHeader();
+        section.classList.add('is-enhanced');
+
+        const update = () => {
+            const span = Math.max(1, section.offsetHeight - stage.offsetHeight);
+            const progress = Math.max(0, Math.min(1, (wrapper.scrollTop - section.offsetTop) / span));
+            const active = Math.min(2, Math.floor(progress * 3));
+            state.progress = progress;
+            state.active = active;
+            section.style.setProperty('--journey-progress', progress);
+            const bounds = stage.getBoundingClientRect();
+            const clip = wrapper.getBoundingClientRect();
+            const visible = bounds.bottom > clip.top && bounds.top < clip.bottom;
+            if (visible && !wasVisible) {
+                section.classList.add('is-loading');
+                clearTimeout(loaderTimer);
+                loaderTimer = setTimeout(() => section.classList.remove('is-loading'), 700);
+            } else if (!visible && wasVisible) {
+                clearTimeout(loaderTimer);
+                section.classList.remove('is-loading');
+            }
+            if (active !== lastPhase || visible !== wasVisible) {
+                if (active === 2 && visible) startVenn();
+                else resetVenn();
+            }
+            wasVisible = visible;
+            lastPhase = active;
+            panels.forEach((panel, index) => {
+                const selected = index === active;
+                panel.classList.toggle('active', selected);
+                panel.inert = !selected;
+                panel.setAttribute('aria-hidden', String(!selected));
+            });
+            steps.forEach((step, index) => {
+                step.classList.toggle('active', index === active);
+                if (index === active) step.setAttribute('aria-current', 'step');
+                else step.removeAttribute('aria-current');
+            });
+        };
+
+        steps.forEach((step, index) => step.addEventListener('click', () => {
+            const span = Math.max(1, section.offsetHeight - stage.offsetHeight);
+            wrapper.scrollTo({ top: section.offsetTop + span * (index + .12) / 3,
+                behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+        }));
+        badge?.addEventListener('click', () => {
+            const revealed = badge.getAttribute('aria-expanded') === 'true';
+            badge.setAttribute('aria-expanded', String(!revealed));
+            badge.innerHTML = revealed ? '<span>2020</span><strong>?</strong>' :
+                '<span>CEED 2020</span><strong>AIR 5</strong>';
+            badge.setAttribute('aria-label', revealed ? 'Reveal my CEED 2020 rank' : 'CEED 2020, All India Rank 5');
+        });
+        stage.addEventListener('pointermove', event => {
+            if (event.pointerType === 'touch') return;
+            const rect = stage.getBoundingClientRect();
+            state.x = (event.clientX - rect.left) / rect.width * 2 - 1;
+            state.y = (event.clientY - rect.top) / rect.height * 2 - 1;
+        });
+        stage.addEventListener('pointerleave', () => { state.x = state.y = 0; });
+        wrapper.addEventListener('scroll', update, { passive: true });
+        window.addEventListener('resize', () => {
+            photos.forEach(positionPhoto);
+            measureHeader();
+            update();
+        });
+        document.fonts?.ready.then(() => { measureHeader(); update(); });
+        update();
     },
 
     setupNavLinks() {
@@ -203,118 +397,155 @@ const App = {
     },
 
     setupFaceAnimation() {
-        const container = document.getElementById('hero-face-anim');
+        const element = document.getElementById('hero-face-anim');
         const caption = document.getElementById('face-caption');
-        if (!container) return;
+        const status = document.getElementById('face-status');
+        if (!element) return;
+        const frames = [...element.querySelectorAll('.face-glass')];
+        const webMessages = [
+            'Nice, I will wear this from now on!',
+            "Just kidding, you can't stop me.",
+            'Better! This must be the one.',
+            'Consistent designs, inconsistent frame.',
+            'Looked at my portfolio yet?',
+            'Doom-hovering stopped, desinger hired.',
+            'Frame_Final_v2_FINAL_v3.eye',
+            '404: Static personality not found.',
+            'Frame follows function.',
+            'Function follows the chaos.',
+            'This one feels... Senior.',
+            'But CEO requested one more change.',
+            'This is me after Coffee.',
+            'Before coffee. Shhhhh...'
+        ];
+        const mwebMessages = [
+            'Scroll to change my frame.',
+            'Is this better than the last one?',
+            'Will the HR like this frame?',
+            'Looked at my portfolio yet?',
+            'Frame follows function.',
+            'Frame_Final_v3_REAL.eye',
+            'Optimized for Impact.',
+            'Does this frame make me look senior?',
+            'Warning: High-fidelity interaction.',
+            'Looking at portfolio right? Right?',
+            '404: Frame not found (just kidding).',
+            'Still here? Let’s talk about design.',
+            'I’m not just a pretty frame.'
+        ];
+        const clickMessages = [
+            'Curious? Good instinct.',
+            'Eyes on the details.',
+            'That frame chose you.',
+            'Clicked the human layer.',
+            'Behold: one more PDF.',
+            'Another angle, same me.',
+            'Design starts with why.',
+            'Found the secret résumé.',
+            'Keep looking closer.',
+            'Plot twist: still me.'
+        ];
+        const state = { element, caption, frames, selected: 0, x: 0, y: 0, hovered: false };
+        const ready = new Set();
+        let webIdx = 0;
+        let mwebIdx = 0;
+        let clickIdx = 0;
+        let isHovered = false;
+        let lastScrollTime = 0;
+        let scrollStopTimeout;
 
-        const glasses = [...container.querySelectorAll('.face-glass')];
-        if (glasses.length === 0) return;
-        const readyGlasses = [];
-        for (const image of glasses) {
+        frames.forEach((image, index) => {
             if (image.dataset.src) {
                 image.fetchPriority = 'low';
                 image.src = image.dataset.src;
             }
-            image.decode().then(() => readyGlasses.push(image), () => {});
+            image.decode().then(() => {
+                ready.add(index);
+            }, () => {});
+        });
+
+        function select(index) {
+            if (!ready.has(index) || state.selected === index) return;
+            frames[state.selected].classList.remove('active');
+            state.selected = index;
+            frames[index].classList.add('active');
         }
 
-        const webMessages = [
-            "Nice, I will wear this from now on!",
-            "Just kidding, you can't stop me.",
-            "Better! This must be the one.",
-            "Consistent designs, inconsistent frame.",
-            "Looked at my portfolio yet?",
-            "Doom-hovering stopped, desinger hired.",
-            "Frame_Final_v2_FINAL_v3.eye",
-            "404: Static personality not found.",
-            "Frame follows function.",
-            "Function follows the chaos.",
-            "This one feels... Senior.",
-            "But CEO requested one more change.",
-            "This is me after Coffee.",
-            "Before coffee. Shhhhh..."
-        ];
-        const mwebMessages = [
-            "Scroll to change my frame.",
-            "Is this better than the last one?",
-            "Will the HR like this frame?",
-            "Looked at my portfolio yet?",
-            "Frame follows function.",
-            "Frame_Final_v3_REAL.eye",
-            "Optimized for Impact.",
-            "Does this frame make me look senior?",
-            "Warning: High-fidelity interaction.",
-            "Looking at portfolio right? Right?",
-            "404: Frame not found (just kidding).",
-            "Still here? Let’s talk about design.",
-            "I’m not just a pretty frame."
-        ];
-
-        let webIdx = 0;
-        let mwebIdx = 0;
-        let activeGlass = container.querySelector('.face-glass.active');
-        let isHovered = false;
-
-        // Set initial mobile text if needed
-        if (window.innerWidth <= 1024 && caption) {
-            caption.textContent = "Scroll to change my frame";
+        function pickRandomGlass() {
+            const available = [...ready].filter(index => index !== state.selected);
+            if (available.length) select(available[Math.floor(Math.random() * available.length)]);
         }
 
-        container.addEventListener('mouseenter', () => {
+        function advanceCaption(messages, index) {
+            caption.textContent = messages[index];
+            status.textContent = caption.textContent;
+        }
+
+        if (window.innerWidth <= 1024) caption.textContent = 'Scroll to change my frame';
+        element.addEventListener('mouseenter', () => {
             isHovered = true;
-            if (window.innerWidth > 1024 && caption) {
-                caption.textContent = webMessages[webIdx];
+            state.hovered = true;
+            if (window.innerWidth > 1024) {
+                advanceCaption(webMessages, webIdx);
                 webIdx = (webIdx + 1) % webMessages.length;
             }
         });
-
-        container.addEventListener('mouseleave', () => {
+        element.addEventListener('mouseleave', () => {
             isHovered = false;
-            if (window.innerWidth > 1024 && caption) {
-                caption.textContent = webMessages[webIdx];
+            state.hovered = false;
+            state.x = state.y = 0;
+            this.clearTopNote();
+            if (window.innerWidth > 1024) {
+                advanceCaption(webMessages, webIdx);
                 webIdx = (webIdx + 1) % webMessages.length;
             }
         });
-
-        const pickRandomGlass = () => {
-            const available = readyGlasses.filter(image => image !== activeGlass);
-            if (!available.length) return;
-            activeGlass?.classList.remove('active');
-            activeGlass = available[Math.floor(Math.random() * available.length)];
-            activeGlass.classList.add('active');
-        };
-
+        element.addEventListener('pointermove', event => {
+            if (event.pointerType !== 'mouse') return;
+            const rect = element.getBoundingClientRect();
+            state.x = Math.max(-1, Math.min(1, (event.clientX - rect.left) / rect.width * 2 - 1));
+            state.y = Math.max(-1, Math.min(1, (event.clientY - rect.top) / rect.height * 2 - 1));
+            element.style.setProperty('--glow-x', `${(state.x + 1) * 50}%`);
+            element.style.setProperty('--glow-y', `${(state.y + 1) * 50}%`);
+        });
+        element.addEventListener('pointercancel', () => {
+            state.hovered = false;
+            state.x = state.y = 0;
+        });
+        element.addEventListener('click', () => {
+            pickRandomGlass();
+            this.setTopNote(clickMessages[clickIdx]);
+            clickIdx = (clickIdx + 1) % clickMessages.length;
+        });
         setInterval(() => {
-            if (window.innerWidth > 1024 && !isHovered) {
-                pickRandomGlass();
-            }
+            if (window.innerWidth > 1024 && !isHovered) pickRandomGlass();
         }, 100);
 
-        const scrollWrapper = document.getElementById('scroll-wrapper');
-        let lastScrollTime = 0;
-        let scrollStopTimeout;
+        document.getElementById('scroll-wrapper')?.addEventListener('scroll', () => {
+            if (window.innerWidth > 1024) return;
+            const now = Date.now();
+            if (now - lastScrollTime > 30) {
+                pickRandomGlass();
+                lastScrollTime = now;
+            }
+            clearTimeout(scrollStopTimeout);
+            scrollStopTimeout = setTimeout(() => {
+                advanceCaption(mwebMessages, mwebIdx);
+                mwebIdx++;
+                if (mwebIdx >= mwebMessages.length) mwebIdx = 1;
+            }, 500);
+        }, { passive: true });
 
-        if (scrollWrapper) {
-            scrollWrapper.addEventListener('scroll', () => {
-                if (window.innerWidth <= 1024) {
-                    const now = Date.now();
-                    if (now - lastScrollTime > 30) {
-                        pickRandomGlass();
-                        lastScrollTime = now;
-                    }
-
-                    // Scroll stop detection for caption change
-                    clearTimeout(scrollStopTimeout);
-                    scrollStopTimeout = setTimeout(() => {
-                        if (caption) {
-                            caption.textContent = mwebMessages[mwebIdx];
-                            mwebIdx = (mwebIdx + 1);
-                            if (mwebIdx >= mwebMessages.length) mwebIdx = 1; // Loop from index 1 only
-                        }
-                    }, 500); // 500ms after scroll stops to feel snacky
-                }
-            }, { passive: true });
-        }
+        element.addEventListener('keydown', event => {
+            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+            event.preventDefault();
+            const ordered = [...ready].sort((a, b) => a - b);
+            if (!ordered.length) return;
+            const current = ordered.indexOf(state.selected);
+            select(ordered[(current + (event.key === 'ArrowLeft' ? -1 : 1) + ordered.length) % ordered.length]);
+            status.textContent = `Frame ${state.selected + 1} of ${frames.length}. ${caption.textContent}`;
+        });
+        return state;
     },
 
     setupMobileCorners() {
@@ -326,7 +557,7 @@ const App = {
 
             corner.addEventListener('click', (e) => {
                 if (window.innerWidth > 1024) return;
-                if (e.target.closest('a') && !e.target.classList.contains('corner')) return;
+                if (e.target.closest('a:not(.resume-trigger)') && !e.target.classList.contains('corner')) return;
 
                 const wasExpanded = corner.classList.contains('expanded');
                 corners.forEach(c => c.classList.remove('expanded'));
@@ -869,13 +1100,31 @@ class InteractiveGrid {
     }
 }
 
-function loadParticleBackground() {
+function loadParticleBackground(portrait) {
     const library = document.createElement('script');
     library.src = 'js/three.min.js';
     library.fetchPriority = 'low';
     library.addEventListener('load', () => {
         const background = document.createElement('script');
-        background.src = 'js/three-hero.js';
+        background.src = 'js/three-hero.js?v=journey-preview';
+        background.addEventListener('load', async () => {
+            const experience = window.threeGlobalExperience;
+            if (!experience) return;
+            if (portrait) {
+                try {
+                    const { createPortraitLayer } = await import('./three-face.js?v=resume-face-clicks');
+                    experience.portraitLayer = await createPortraitLayer(experience.renderer, portrait);
+                } catch (error) {
+                    console.warn('The portrait is using its image fallback.', error);
+                }
+            }
+            try {
+                const { createJourneyLayer } = await import('./three-journey.js?v=hover-corner-paper-4');
+                experience.journeyLayer = createJourneyLayer(experience.renderer);
+            } catch (error) {
+                console.warn('The journey is using its layout fallback.', error);
+            }
+        }, { once: true });
         document.body.append(background);
     }, { once: true });
     document.body.append(library);
@@ -911,7 +1160,6 @@ async function revealFirstFold() {
 document.addEventListener('DOMContentLoaded', () => {
     App.init();
     revealFirstFold().finally(() => {
-        App.setupFaceAnimation();
-        loadParticleBackground();
+        loadParticleBackground(App.setupFaceAnimation());
     });
 });
