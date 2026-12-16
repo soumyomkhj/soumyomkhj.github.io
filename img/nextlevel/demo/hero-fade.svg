@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+  <defs>
+    <filter id="feather" filterUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000">
+      <feGaussianBlur stdDeviation="35 36"/>
+    </filter>
+  </defs>
+  <path fill="white" filter="url(#feather)"
+    d="M 62 234
+       C 105 151 257 86 367 80
+       C 559 74 697 73 791 132
+       C 880 184 895 247 899 363
+       C 906 497 896 652 852 758
+       C 830 858 755 928 625 923
+       C 475 923 333 842 225 730
+       C 135 635 86 534 67 426
+       C 55 369 40 282 62 234 Z"/>
+</svg>

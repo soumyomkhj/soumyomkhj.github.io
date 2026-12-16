@@ -1,0 +1,11 @@
+<svg width="4421.3" height="4745.94" viewBox="0 0 4421.3 4745.94" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g filter="url(#filter1)">
+    <path transform="matrix(1 0 0 1 1456.65 1456.65)" d="M1508 1157.928C1508 1530.561 1170.423 1832.64 754 1832.64C337.577 1832.64 0 1530.561 0 1157.928C0 785.294 337.577 0 754 0C1170.423 0 1508 785.294 1508 1157.928Z" fill="#0E40F1"/>
+  </g>
+  <defs>
+    <filter id="filter1" filterUnits="userSpaceOnUse" x="-1942.2" y="-1942.2" width="8305.7" height="8630.339" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="485.55" result="l0"/>
+      <feMerge><feMergeNode in="l0"/></feMerge>
+    </filter>
+  </defs>
+</svg>

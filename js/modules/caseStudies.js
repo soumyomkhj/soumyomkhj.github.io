@@ -30,7 +30,7 @@ const CaseStudies = {
         for (let i = 0; i < this.list.length; i++) {
             const caseStudy = this.list[i];
             const html = `
-                <div class="project" style="cursor: pointer;" onclick="location.href='detail.html?id=${caseStudy.class}'">
+                <div class="project" style="cursor: pointer;" onclick="location.href='${caseStudy.link || 'detail.html?id=' + encodeURIComponent(caseStudy.class)}'">
                     <div class="content">
                         <h4 class="title">${caseStudy.title}</h4>
                         <p class="description">${caseStudy.description}</p>

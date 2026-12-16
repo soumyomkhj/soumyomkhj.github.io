@@ -4,12 +4,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" type="image/png" sizes="32x32" href="img/favicon.png">
     <meta charset="UTF-8">
+    <script>
+        if (new URLSearchParams(location.search).get('id') === 'nextlevel') {
+            location.replace('caseStudies.html' + location.search + location.hash);
+        }
+        if (new URLSearchParams(location.search).get('id') === 'elsa') {
+            location.replace('caseStudies.html?id=elsa' + location.hash);
+        }
+    </script>
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/redesign.css">
     <meta name="description" content="Portfolio Of Soumyo Mukherjee, a senior product designer at Elsa. Building practical website & app experiences for over 8 years. Currently designing for English learners at ELSA.">
 
     <!-- Open Graph / Facebook -->
@@ -47,14 +54,17 @@
 
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
     <script src="js/jquery.scrollTo.min.js"></script>
+    <script src="js/modules/darkMode.js"></script>
     <script src="js/modules/detailPage.js"></script>
 
     <script>
         $(document).ready(() => {
             DetailPage.init();
+            DarkMode.init();
         });
         $('#status').fadeOut();
         $('#preloader').delay(400).fadeOut('slow');
     </script>
+    <script src="js/smooth-scroll.js" defer></script>
 </body>
 </html>

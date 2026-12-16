@@ -1,0 +1,30 @@
+/* The template supplies the social links and the configured year. */
+.corner-bl, .corner-br {
+    position: fixed;
+    z-index: 8;
+    bottom: 1.5rem;
+    color: var(--text-secondary, currentColor);
+}
+.corner-bl { display: flex; left: 2rem; gap: 1rem; }
+.corner-bl a { display: grid; place-items: center; color: inherit; width: 32px; height: 32px; }
+.corner-bl svg { width: 22px; height: 22px; fill: currentColor; }
+.corner-br { right: 2rem; }
+
+@media (max-width: 760px), (max-height: 660px) {
+    :root {
+        --nav-bottom-space: calc(52px + env(safe-area-inset-bottom, 0px));
+        --nav-blur-height: calc(clamp(60px, 11dvh, 96px) + env(safe-area-inset-bottom, 0px));
+    }
+    html { scroll-padding-bottom: var(--nav-bottom-space); }
+    main { padding-bottom: var(--nav-bottom-space); }
+    .corner-nav:is(.corner-bl, .corner-br) {
+        bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+        display: flex;
+        align-items: center;
+        height: 40px;
+    }
+    .corner-nav.corner-bl { left: max(.5rem, env(safe-area-inset-left)); gap: 0; }
+    .corner-nav.corner-bl a { width: 40px; height: 40px; }
+    .corner-nav.corner-bl svg { width: 20px; height: 20px; }
+    .corner-nav.corner-br { right: max(.5rem, env(safe-area-inset-right)); padding-inline: .7rem; }
+}

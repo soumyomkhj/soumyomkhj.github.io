@@ -390,7 +390,7 @@ function updateBlocksUI() {
 /**
  * Per-offset coverage score for classification only.
  * For each required angle in the scheme, find the BEST matching player color.
- * A scheme wins when its required angles are COVERED — not just when colors are "somewhere near" one of them.
+ * A scheme wins when its required angles are COVERED, not just when colors are "somewhere near" one of them.
  * This correctly disambiguates Complementary (1 target at 180°) from Split-Complementary (2 targets at 150°/210°).
  */
 function classifyCoverage(playerColors, seedColor, scheme) {
@@ -629,7 +629,7 @@ function setupEvents() {
                         };
                         updateBlocksUI(); drawColorWheel(); updateControlsFromState();
                     } catch (err) {
-                        // User cancelled — do nothing
+                        // User cancelled. No action needed.
                     }
                 });
             } else {
@@ -936,7 +936,7 @@ function showResults() {
             else if (pU < 1.0) feedback = "Too many clones. Give each block its own soul to juice that score. 👻";
             else if (hueAccuracy < 50 && slHarmony < 50) feedback = "The connection is lost. Hues are misaligned and tones are out of sync. 📡";
             else if (hueAccuracy < 50) feedback = "Hues are way off-base. The harmony is asking for a different frequency. 🎼";
-            else feedback = "The vibe is flat—saturation and lighting aren't vibing with the seed. ☁️";
+            else feedback = "The vibe is flat. Saturation and lighting aren't vibing with the seed. ☁️";
         }
 
         const resultDesc = document.querySelector('.result-desc');
@@ -944,7 +944,7 @@ function showResults() {
 
         renderResultGraph();
         resultOverlay.classList.remove('hidden');
-        // Kick the dotted-bg grid — it was hidden at init so IntersectionObserver never fired
+        // Kick the dotted-bg grid. It was hidden at init so IntersectionObserver never fired
         if (window._resultGrid) {
             window._resultGrid.inView = true;
             window._resultGrid.resize();

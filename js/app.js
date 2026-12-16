@@ -39,8 +39,7 @@ const App = {
                 const wrapper = document.getElementById('scroll-wrapper');
                 if (targetEl && wrapper) {
                     wrapper.scrollTo({
-                        top: targetEl.offsetTop - 60,
-                        behavior: 'smooth'
+                        top: targetEl.offsetTop - 60
                     });
                 }
             }
@@ -69,8 +68,7 @@ const App = {
             // Only scroll to top if the site is in "scrolled" state (shows 'Scroll to top')
             if (document.body.classList.contains('scrolled')) {
                 wrapper.scrollTo({
-                    top: 0,
-                    behavior: 'smooth'
+                    top: 0
                 });
             }
         });
@@ -87,8 +85,7 @@ const App = {
                     const wrapper = document.getElementById('scroll-wrapper');
                     if (targetEl && wrapper) {
                         wrapper.scrollTo({
-                            top: targetEl.offsetTop,
-                            behavior: 'smooth'
+                            top: targetEl.offsetTop
                         });
                     }
                 }
@@ -873,7 +870,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const fill = document.getElementById('preloader-fill');
     if (!preloader || !fill) return;
 
-    // No minimum display time — on cache hits we want instant dismiss.
+    // No minimum display time. On cache hits we want instant dismiss.
 
     // ── Lerp engine: displayed chases target smoothly each RAF frame ──
     let target = 0; // where progress should be  (0–1)
@@ -947,7 +944,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // 3) Web fonts — race with a 3-second timeout so a stalled
+    // 3) Web fonts race with a 3-second timeout so a stalled
     //    document.fonts.ready (common in Safari/WebKit) can't block the whole loader.
     if (document.fonts && document.fonts.ready) {
         const fontsReady = Promise.race([
@@ -963,7 +960,7 @@ document.addEventListener('DOMContentLoaded', () => {
     tracked.forEach(promise => {
         promise.then(() => {
             loaded++;
-            // Real progress raises the target — lerp engine chases it smoothly
+            // Real progress raises the target. The lerp engine chases it smoothly
             target = Math.max(target, loaded / total);
         });
     });

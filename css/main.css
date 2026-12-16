@@ -27,7 +27,7 @@
     pointer-events: none;
 }
 
-/* Full-screen fill — grows left→right via scaleX, GPU composited */
+/* Full-screen fill grows left→right via scaleX, GPU composited */
 #preloader-fill {
     position: absolute;
     top: 0;
@@ -63,7 +63,6 @@
 
 html {
     background-color: var(--bg);
-    scroll-behavior: smooth;
 }
 
 body::before {
@@ -209,12 +208,17 @@ body {
     right: 56px;
     overflow-y: auto;
     overflow-x: hidden;
-    scroll-behavior: smooth;
     z-index: 1;
     -ms-overflow-style: none;
     /* IE and Edge */
     scrollbar-width: none;
     /* Firefox */
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html, #scroll-wrapper {
+        scroll-behavior: smooth;
+    }
 }
 
 #scroll-wrapper::-webkit-scrollbar {

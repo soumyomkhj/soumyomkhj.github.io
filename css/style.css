@@ -6,6 +6,12 @@
  */
 @import url("https://fonts.googleapis.com/css2?family=Krona+One&&family=Inter:wght@400;700&display=swap");
 
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 html {
   font-family: sans-serif;
   /* 1 */
@@ -440,34 +446,61 @@ th {
 }
 
 #dark {
-  width: 25px;
+  position: relative;
+  width: 28px;
+  height: 28px;
+  margin: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
   cursor: pointer;
-  height: 25px;
   border-radius: 100px;
-  box-shadow: inset 5px -5px 0 1px rgb(18, 40, 46);
+  color: rgb(18, 40, 46);
+  display: grid;
+  place-items: center;
   mix-blend-mode: difference;
-  transition: all 0.5s cubic-bezier(0.3, 0, 0, 1);
+  transition: transform 0.3s cubic-bezier(0.3, 0, 0, 1);
 }
+
+#dark svg {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.3, 0, 0, 1);
+}
+
+#dark .icon-sun { opacity: 1; transform: scale(1) rotate(0deg); }
+#dark .icon-moon { opacity: 0; transform: scale(0.65) rotate(-45deg); }
+#dark.darkicon .icon-sun { opacity: 0; transform: scale(0.65) rotate(45deg); }
+#dark.darkicon .icon-moon { opacity: 1; transform: scale(1) rotate(0deg); }
 
 #dark::after {
   content: " ";
   width: 70px;
   height: 70px;
   display: block;
-  transform: translate(-30%, -30%);
-}
-
-.darkicon {
-  box-shadow: inset 20px -20px 0 2px rgb(18, 40, 46) !important;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
 }
 
 @media screen and (min-width: 1080px) {
-  #dark:hover {
-    box-shadow: inset 20px -20px 0 2px rgb(18, 40, 46);
+  #dark:not([data-hover-locked="true"]):not(.darkicon):hover .icon-sun {
+    opacity: 0;
+    transform: scale(0.65) rotate(45deg);
   }
-
-  .darkicon:hover {
-    box-shadow: inset 5px -5px 0 1px rgb(18, 40, 46) !important;
+  #dark:not([data-hover-locked="true"]):not(.darkicon):hover .icon-moon {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  #dark.darkicon:not([data-hover-locked="true"]):hover .icon-sun {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  #dark.darkicon:not([data-hover-locked="true"]):hover .icon-moon {
+    opacity: 0;
+    transform: scale(0.65) rotate(-45deg);
   }
 }
 
