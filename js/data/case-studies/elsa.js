@@ -1,5 +1,5 @@
 ﻿import sections from './elsa/sections.js';
-import { tokens, light, fonts } from './elsa/theme.js';
+import { tokens, light } from './elsa/theme.js';
 
 export default {
     meta: {
@@ -13,7 +13,7 @@ export default {
     },
     year: '2026',
     theme: {
-        tokens, light, fonts,
+        tokens, light,
         colors: { dark: tokens['--bg-canvas'], light: '#F8FAFC' },
         storageKey: 'elsa-theme',
         stylesheet: new URL('./elsa/layout.css', import.meta.url),

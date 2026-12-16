@@ -1,8 +1,3 @@
-export const fonts = [
-    "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap",
-    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap",
-    "https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap"
-];
 export const tokens = {
     "--mobile-section-gap": "clamp(2rem, 6dvh, 4rem)",
     "--mobile-timeline-height": "clamp(15rem, 43dvh, 25rem)",

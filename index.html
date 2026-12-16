@@ -11,7 +11,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap"
-        rel="stylesheet">
+        rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap"></noscript>
 
     <meta name="description"
         content="Portfolio Of Soumyo Mukherjee, a senior product designer at Elsa. Building practical website & app experiences for over 8 years. Currently designing for English learners at ELSA.">
@@ -37,14 +38,6 @@
 </head>
 
 <body>
-
-    <!-- Preloader -->
-    <div id="preloader" class="dotted-bg">
-        <div id="preloader-fill"></div>
-        <div class="preloader-name">
-            <img src="img/soumyomkhj.svg" alt="soumyomkhj">
-        </div>
-    </div>
 
     <!-- Frame overlays -->
     <div class="ui-frame">
@@ -243,11 +236,8 @@
     </div>
 
     <!-- Data and Application Logic -->
-    <script src="js/data.js"></script>
-    <script src="js/app.js"></script>
-    <!-- Three.js 3D Visual Experience -->
-    <script src="js/three.min.js"></script>
-    <script src="js/three-hero.js"></script>
+    <script src="js/data.js" defer></script>
+    <script src="js/app.js" defer></script>
     <script src="js/smooth-scroll.js" defer></script>
 
 </body>
