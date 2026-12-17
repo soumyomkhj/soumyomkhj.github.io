@@ -60,7 +60,11 @@ const DetailPage = {
 
     renderNav() {
         const navContainer = document.getElementById('dynamic-nav');
-        const backLink = this.itemType === 'caseStudy' ? 'index.html#case-studies' : `index.html#${this.currentItem.class}`;
+        const fromAbout = this.currentItem.class === 'clay-time'
+            && new URLSearchParams(window.location.search).get('from') === 'about';
+        const backLink = fromAbout
+            ? 'index.html?chapter=clay-time#journey'
+            : this.itemType === 'caseStudy' ? 'index.html#case-studies' : `index.html#${this.currentItem.class}`;
         const year = '2026';
 
         navContainer.innerHTML = `

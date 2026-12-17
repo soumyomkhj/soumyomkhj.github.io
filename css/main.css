@@ -781,8 +781,8 @@ main {
     pointer-events: none;
     background: radial-gradient(ellipse 28% 35% at var(--glow-x, 50%) var(--glow-y, 50%),
         rgba(255, 225, 168, .32), transparent 100%);
-    -webkit-mask-image: url('../img/face/Face.webp');
-    mask-image: url('../img/face/Face.webp');
+    -webkit-mask-image: url('../img/face/Face.png');
+    mask-image: url('../img/face/Face.png');
     -webkit-mask-size: 100% 100%;
     mask-size: 100% 100%;
     opacity: 0;
@@ -821,8 +821,6 @@ main {
     position: relative;
     z-index: 1;
     display: block;
-    -webkit-mask-image: linear-gradient(to bottom, #000 83%, transparent 90.5%);
-    mask-image: linear-gradient(to bottom, #000 83%, transparent 90.5%);
 }
 
 .face-glass {
@@ -1281,10 +1279,6 @@ main {
 }
 .journey-now.is-revealed .journey-face-reveal { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 .journey-face-reveal img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.journey-face-reveal img:first-child {
-    -webkit-mask-image: linear-gradient(to bottom, #000 83%, transparent 90.5%);
-    mask-image: linear-gradient(to bottom, #000 83%, transparent 90.5%);
-}
 
 @media (max-width: 1024px) {
     .journey.is-enhanced { height: 260vh; }

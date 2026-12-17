@@ -52,8 +52,7 @@ export async function createPortraitLayer(renderer, state) {
         gaze: { value: new THREE.Vector2() },
         strength: { value: 0 }
     };
-    // The supplied portrait has an abrupt alpha edge under the beard.
-    // Feather that edge on the rendered face so it reads as a silhouette.
+    // Preserve the source portrait's alpha, including the full beard silhouette.
     face.material.onBeforeCompile = shader => {
         shader.uniforms.uHighlightCenter = highlight.center;
         shader.uniforms.uFaceRelief = { value: relief.texture };
@@ -66,7 +65,6 @@ export async function createPortraitLayer(renderer, state) {
         shader.fragmentShader = shader.fragmentShader.replace(
             '#include <map_fragment>',
             `#include <map_fragment>
-             diffuseColor.a *= smoothstep(0.095, 0.17, vUv.y);
              float surfaceHeight = faceHeight(vUv);
              vec3 surfaceNormal = faceNormal(vUv);
              vec3 lightPosition = vec3(0.46 + uGaze.x * 0.95, 0.56 - uGaze.y * 0.95, 0.30);

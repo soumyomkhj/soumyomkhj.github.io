@@ -39,8 +39,12 @@ const App = {
                 const targetEl = document.querySelector(window.location.hash);
                 const wrapper = document.getElementById('scroll-wrapper');
                 if (targetEl && wrapper) {
+                    const clayChapter = targetEl.id === 'journey'
+                        && new URLSearchParams(location.search).get('chapter') === 'clay-time';
+                    const stage = clayChapter ? targetEl.querySelector('.journey-stage') : null;
+                    const chapterOffset = stage ? (targetEl.offsetHeight - stage.offsetHeight) * 1.12 / 3 : 0;
                     wrapper.scrollTo({
-                        top: targetEl.offsetTop - 60
+                        top: targetEl.offsetTop + chapterOffset - (clayChapter ? 0 : 60)
                     });
                 }
             }
@@ -1138,7 +1142,7 @@ function loadParticleBackground(portrait) {
                 .catch(error => console.warn('CTA arrows are using their text fallback.', error));
             if (portrait) {
                 try {
-                    const { createPortraitLayer } = await import('./three-face.js?v=relief-lighting-3');
+                    const { createPortraitLayer } = await import('./three-face.js?v=full-beard');
                     experience.portraitLayer = await createPortraitLayer(experience.renderer, portrait);
                 } catch (error) {
                     console.warn('The portrait is using its image fallback.', error);
