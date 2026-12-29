@@ -1,0 +1,4 @@
+interface:
+  display_name: "Interactive Case Study"
+  short_description: "Turn design handoffs into playable case studies"
+  default_prompt: "Use $interactive-case-study to write an implementation brief for short, faithful in-page product demos."
