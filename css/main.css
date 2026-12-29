@@ -122,6 +122,15 @@ body {
     font-family: 'Bricolage Grotesque', sans-serif;
     color: var(--fg);
     overflow-x: hidden;
+    caret-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+input, textarea, [contenteditable] {
+    caret-color: auto;
+    -webkit-user-select: text;
+    user-select: text;
 }
 
 h1,
@@ -1712,7 +1721,16 @@ main {
     .case-card:nth-child(odd) .case-image-wrapper {
         order: 1;
         /* Force image above content */
-        min-height: 300px;
+        min-height: 0;
+        contain: none;
+    }
+
+    .case-image {
+        position: static;
+        display: block;
+        width: 100%;
+        height: auto;
+        object-fit: contain;
     }
 
     .hero-split {
