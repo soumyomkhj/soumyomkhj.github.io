@@ -27,7 +27,9 @@ export async function mountHero(hero, signal) {
         const tiles = screens.map((id, index) => {
             // Each handoff screen moves as one surface, including its text.
             let tile;
-            if (stickerScreens.frames[id]) {
+            // Use the original 2x Kudos exports so tiny pupils survive diagonal scaling.
+            const kudosPortrait = id === 6809 || id === 8655;
+            if (!kudosPortrait && stickerScreens.frames[id]) {
                 tile = node('div', { class: 'hero-brick', 'data-screen': id });
                 const { art } = frame(stickerScreens, id);
                 art.style.transform = 'scale(1.1866666667)';
@@ -38,6 +40,18 @@ export async function mountHero(hero, signal) {
                 }
                 art.querySelectorAll('.nl-mask').forEach(mask => Object.assign(mask.style, { position: 'absolute', inset: '0' }));
                 art.querySelectorAll('.nl-text').forEach(text => { text.style.whiteSpace = 'pre-wrap'; });
+                // Replace the oversized grain and grid layers behind Tanvi's profile.
+                const backdrop = art.querySelector('[data-layer="155439"]');
+                if (backdrop) {
+                    backdrop.replaceChildren();
+                    backdrop.style.background = 'radial-gradient(ellipse at 54% 18%, #995434, transparent 50%), linear-gradient(155deg, #51352e, #19252c 74%)';
+                }
+                // Keep the uppercase CTA centered when fallback fonts exceed the design width.
+                const profile = art.querySelector('[data-layer="155766"]');
+                if (profile) Object.assign(profile.style, {
+                    whiteSpace: 'nowrap', textAlign: 'center', width: '126px',
+                    marginLeft: '-19.5px', fontSize: '11px'
+                });
                 tile.append(art);
             } else tile = node('img', {
                 class: 'hero-brick', 'data-screen': id, alt: '', decoding: 'async',

@@ -39,6 +39,10 @@ const App = {
                 const targetEl = document.querySelector(window.location.hash);
                 const wrapper = document.getElementById('scroll-wrapper');
                 if (targetEl && wrapper) {
+                    if (targetEl.id === 'talk-to-me') {
+                        wrapper.scrollTo({ top: targetEl.offsetTop, behavior: 'instant' });
+                        return;
+                    }
                     const clayChapter = targetEl.id === 'journey'
                         && new URLSearchParams(location.search).get('chapter') === 'clay-time';
                     const stage = clayChapter ? targetEl.querySelector('.journey-stage') : null;
@@ -146,6 +150,15 @@ const App = {
             [50, 48, -7], [32, 3, 9], [19, 29, 2]
         ];
         const photos = [...section.querySelectorAll('[data-photo]')];
+        // Four prints on the table and six in reserve, shared across all slots.
+        const reserve = [
+            ['Varanasi 1', 'On the river', 'A woman seated on a blue boat'],
+            ['Jhargram 1', 'At the doorway', 'Children beside a blue wall'],
+            ['Kolkata 3', 'After dark', 'Portrait in a dark shawl'],
+            ['Lepchajagat 4', 'Into the green', 'A white dress in a green landscape'],
+            ['Varanasi 3', 'River wind', 'A woman holding orange fabric on a boat'],
+            ['Lepchajagat 2', 'Under the veil', 'Portrait beneath an embroidered red veil']
+        ].map(([file, title, alt]) => ({ src: 'img/photo/' + file + '.jpg', title, alt }));
         const positionPhoto = (photo, index) => {
             const positions = matchMedia('(max-width: 600px) and (max-height: 620px)').matches ?
                 compactPhotoPositions : photoPositions;
@@ -158,7 +171,43 @@ const App = {
         photos.forEach((photo, index) => {
             positionPhoto(photo, index);
             photo.style.zIndex = index + 1;
-            const image = photo.querySelector('img');
+            let image = photo.querySelector('img');
+            const caption = photo.querySelector('figcaption');
+            const label = () => photo.setAttribute('aria-label', caption.textContent + '. Drag or press Enter for another photo');
+            label();
+            async function advance() {
+                if (photo.hasAttribute('data-changing')) return;
+                photo.setAttribute('data-changing', '');
+                const next = reserve.shift();
+                const incoming = new Image();
+                incoming.draggable = false;
+                incoming.alt = next.alt;
+                incoming.src = next.src;
+                try {
+                    await incoming.decode();
+                } catch {
+                    reserve.push(next);
+                    photo.removeAttribute('data-changing');
+                    return;
+                }
+                const fade = async (from, to, duration) => {
+                    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+                    const anim = photo.animate([{opacity: from}, {opacity: to}],
+                        { duration, easing: 'ease-in-out', fill: 'forwards' });
+                    await anim.finished;
+                    anim.cancel();
+                };
+                await fade(1, 0, 160);
+                reserve.push({ src: image.src, title: caption.textContent, alt: image.alt });
+                image.replaceWith(incoming);
+                image = incoming;
+                caption.textContent = next.title;
+                label();
+                sizePhoto();
+                photo.dispatchEvent(new Event('photochange'));
+                await fade(0, 1, 320);
+                photo.removeAttribute('data-changing');
+            }
             const sizePhoto = () => {
                 if (!image.naturalWidth) return;
                 const ratio = image.naturalWidth / image.naturalHeight;
@@ -172,7 +221,18 @@ const App = {
                 const top = Math.max(...photos.map(item => Number(item.style.zIndex) || 0));
                 photo.style.zIndex = top + 1;
             };
+            let press;
+            photo.addEventListener('pointerup', event => {
+                if (press?.pointerId !== event.pointerId) return;
+                if (Math.hypot(event.clientX - press.clientX, event.clientY - press.clientY) >= 7) advance();
+                press = null;
+            });
+            photo.addEventListener('pointercancel', () => { press = null; });
             photo.addEventListener('pointerdown', event => {
+                if (event.isPrimary && event.button === 0) {
+                    press = event;
+                    photo.setPointerCapture(event.pointerId);
+                }
                 if (event.isPrimary && (event.pointerType !== 'mouse' || event.button === 0)) bringForward();
             });
             photo.addEventListener('click', bringForward);
@@ -180,6 +240,7 @@ const App = {
                 if (event.key !== 'Enter' && event.key !== ' ') return;
                 event.preventDefault();
                 bringForward();
+                advance();
             });
         });
         let wasVisible = false;
@@ -313,6 +374,9 @@ const App = {
                 }
             });
 
+            if (wrapper.scrollHeight - wrapper.clientHeight - wrapper.scrollTop <= 24) {
+                current = 'talk-to-me';
+            }
             navLinks.forEach(a => {
                 a.classList.remove('active');
                 if (a.getAttribute('href') === `#${current}`) {
@@ -320,6 +384,20 @@ const App = {
                 }
             });
         });
+
+        const contact = document.getElementById('talk-to-me');
+        if (contact && !CSS.supports('animation-timeline: view()')) {
+            const content = contact.querySelector('.contact-content');
+            const holdContact = () => {
+                const remaining = wrapper.scrollHeight - wrapper.clientHeight - wrapper.scrollTop;
+                const offset = Math.min(content.offsetHeight, Math.max(0, remaining));
+                content.style.transform = 'translateY(-' + offset + 'px)';
+            };
+            wrapper.addEventListener('scroll', holdContact, { passive: true });
+            const resize = new ResizeObserver(holdContact);
+            resize.observe(wrapper);
+            resize.observe(contact);
+        }
 
         // Trigger initially
         setTimeout(() => wrapper.dispatchEvent(new Event('scroll')));
@@ -685,7 +763,7 @@ const App = {
             `;
             container.appendChild(el);
         });
-        import('./case-previews.js?v=12').then(({ mountCasePreviews }) => mountCasePreviews(container))
+        import('./case-previews.js?v=16').then(({ mountCasePreviews }) => mountCasePreviews(container))
             .catch(error => console.warn('Case previews are using their still images.', error));
     },
 
@@ -775,7 +853,9 @@ const App = {
             `;
             authorContainer.appendChild(authCard);
 
-            const dot = document.createElement('span');
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.setAttribute('aria-label', 'Show testimonial ' + (i + 1));
             dot.className = i === 0 ? 'active' : '';
             dot.addEventListener('click', () => {
                 currentIndex = i;
@@ -787,7 +867,7 @@ const App = {
 
         const cards = document.querySelectorAll('.testim-card');
         const authors = document.querySelectorAll('.author-info');
-        const dots = document.querySelectorAll('.testim-controls span');
+        const dots = document.querySelectorAll('.testim-controls button');
 
         function updateView() {
             cards.forEach((c, i) => c.classList.toggle('active', i === currentIndex));
@@ -795,18 +875,51 @@ const App = {
             dots.forEach((d, i) => d.classList.toggle('active', i === currentIndex));
         }
 
-        let timer;
-        function startTimer() {
-            timer = setInterval(() => {
-                currentIndex = (currentIndex + 1) % total;
-                updateView();
-            }, 30000); // 30s rotation as requested
+        const testimSection = document.getElementById('testimonials');
+        const touch = window.matchMedia('(hover: none), (pointer: coarse)');
+        const wrapper = document.getElementById('scroll-wrapper');
+        let hovering = false;
+        let visible = false;
+        let centered = false;
+
+        function syncPlayback() {
+            const pause = document.hidden || !visible || hovering || (touch.matches && centered);
+            controls.classList.toggle('playing', !pause && total > 1);
         }
 
         function resetTimer() {
-            clearInterval(timer);
-            startTimer();
+            const fill = dots[currentIndex].getAnimations()[0];
+            if (fill) fill.currentTime = 0;
         }
+
+        controls.addEventListener('animationend', event => {
+            if (event.animationName !== 'testimonial-fill' || event.target !== dots[currentIndex]) return;
+            currentIndex = (currentIndex + 1) % total;
+            updateView();
+        });
+        testimSection.addEventListener('pointerenter', event => {
+            hovering = event.pointerType === 'mouse';
+            syncPlayback();
+        });
+        testimSection.addEventListener('pointerleave', () => {
+            hovering = false;
+            syncPlayback();
+        });
+        document.addEventListener('visibilitychange', syncPlayback);
+        touch.addEventListener('change', syncPlayback);
+        let centerObserver;
+        function observeCenter() {
+            centerObserver?.disconnect();
+            const inset = Math.max(0, Math.floor(wrapper.clientHeight / 2) - 1);
+            const observer = new IntersectionObserver(([entry]) => {
+                centered = entry.isIntersecting;
+                syncPlayback();
+            }, { root: wrapper, rootMargin: '-' + inset + 'px 0px' });
+            observer.observe(testimSection);
+            centerObserver = observer;
+        }
+        observeCenter();
+        window.addEventListener('resize', observeCenter);
 
         const prevBtn = document.getElementById('t-prev');
         const nextBtn = document.getElementById('t-next');
@@ -827,14 +940,9 @@ const App = {
             });
         }
 
-        const testimSection = document.getElementById('testimonials');
         const observer = new IntersectionObserver((entries) => {
-            if (entries[0].isIntersecting) {
-                if (!timer) startTimer();
-            } else {
-                clearInterval(timer);
-                timer = null;
-            }
+            visible = entries[0].intersectionRatio >= 0.1;
+            syncPlayback();
         }, { threshold: 0.1 });
         if (testimSection) observer.observe(testimSection);
     },
@@ -1133,8 +1241,12 @@ function loadParticleBackground(portrait) {
     library.src = 'js/three.min.js';
     library.fetchPriority = 'low';
     library.addEventListener('load', () => {
+        if (document.getElementById('talk-to-me')) {
+            import('./contact-glow.js').then(module => module.mountContactGlow())
+                .catch(error => console.warn('Contact effect unavailable.', error));
+        }
         const background = document.createElement('script');
-        background.src = 'js/three-hero.js?v=journey-idle-orbit';
+        background.src = 'js/three-hero.js?v=organic-wake';
         background.addEventListener('load', async () => {
             const experience = window.threeGlobalExperience;
             if (!experience) return;
@@ -1149,7 +1261,7 @@ function loadParticleBackground(portrait) {
                 }
             }
             try {
-                const { createJourneyLayer } = await import('./three-journey.js?v=photo-stacking');
+                const { createJourneyLayer } = await import('./three-journey.js?v=print-deck');
                 experience.journeyLayer = createJourneyLayer(experience.renderer);
             } catch (error) {
                 console.warn('The journey is using its layout fallback.', error);

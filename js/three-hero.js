@@ -34,6 +34,7 @@
             this.initScene();
             this.createParticleUniverse();
             this.createOrbs();
+            this.bindGradient();
             this.bindEvents();
             this.startLoop();
         }
@@ -194,6 +195,78 @@
 
             this.dustSystem = new THREE.Points(dustGeometry, dustMaterial);
             this.scene.add(this.dustSystem);
+        }
+
+        bindGradient() {
+            const light = this.lightField = {
+                viewport: { value: new THREE.Vector2() },
+                trail: { value: Array.from({ length: 10 }, () => new THREE.Vector2(.5, .5)) },
+                drift: { value: 0 },
+                strength: { value: 0 }
+            };
+            const tint = material => {
+                material.onBeforeCompile = shader => {
+                    Object.assign(shader.uniforms, light);
+                    shader.fragmentShader = `
+                        uniform vec2 viewport, trail[10];
+                        uniform float drift, strength;
+                float hash(vec2 p) {
+                    vec3 q = fract(p.xyx * .1031);
+                    q += dot(q, q.yzx + 33.33);
+                    return fract((q.x + q.y) * q.z);
+                }
+                float noise(vec2 p) {
+                    vec2 i = floor(p), f = fract(p);
+                    f = f*f*(3.-2.*f);
+                    return mix(mix(hash(i), hash(i+vec2(1,0)), f.x),
+                               mix(hash(i+vec2(0,1)), hash(i+1.), f.x), f.y);
+                }
+                float field(vec2 p) {
+                    return .58*noise(p)+.29*noise(p*2.13+5.)+.13*noise(p*4.3);
+                }
+                    ` + shader.fragmentShader.replace('#include <color_fragment>', `
+                        #include <color_fragment>
+                        vec2 lightUV = gl_FragCoord.xy / viewport;
+                        vec2 aspect = vec2(viewport.x / viewport.y, 1.);
+                        vec2 p = (lightUV - .5) * aspect * 2.6;
+                        float warp = field(p + vec2(-drift, .76 * drift));
+                        float n = field(p + 2.4 * warp - vec2(1.18 * drift, 0.));
+                        // Bend the entire stroke through the same evolving noise as the footer.
+                        vec2 flow = vec2(n, warp) - .5;
+                        vec2 samplePos = lightUV * aspect + .38 * flow;
+                        float wake = 0.;
+                        vec2 pull = vec2(0.);
+                        for (int i = 0; i < 9; i++) {
+                            vec2 start = trail[i] * aspect;
+                            vec2 segment = (trail[i+1] - trail[i]) * aspect;
+                            vec2 offset = samplePos - start;
+                            float t = clamp(dot(offset,segment)/(dot(segment,segment)+.00001),0.,1.);
+                            vec2 d = offset - t * segment;
+                            float age = (float(i)+t)/9.;
+                            float w = (1.-age) * exp(-dot(d,d)/( .036 + .055 * age));
+                            wake = max(wake, w);
+                            pull += segment * w;
+                        }
+                        wake *= strength;
+                        vec2 advected = p + 3.2 * strength * pull + wake * flow.yx;
+                        float ribbon = field(advected + 2.4 * warp - vec2(1.18 * drift, 0.));
+                        float band = ribbon - .5 + .34 * (warp - .5) + wake * .32;
+                        vec3 shade = mix(vec3(.25,.76,.73), vec3(.99,.81,.64), smoothstep(-.15,.15,band));
+                        float brightness = max(diffuseColor.r, diffuseColor.g);
+                        diffuseColor.rgb = brightness * shade * (1.12 + .94 * wake);
+                        diffuseColor.a *= 1. + .44 * wake;
+                    `);
+                };
+            };
+            tint(this.particleSystem.material);
+            tint(this.dustSystem.material);
+            this.orbs.forEach(({ inner, outer }) => {
+                tint(inner.material);
+                tint(outer.material);
+            });
+            const release = () => { this.mouseClient.active = false; };
+            document.documentElement.addEventListener('mouseleave', release);
+            window.addEventListener('blur', release);
         }
 
         createOrbs() {
@@ -442,6 +515,27 @@
                     this.dustSystem.rotation.y = elapsed * 0.015;
                 }
 
+                const light = this.lightField;
+                this.renderer.getDrawingBufferSize(light.viewport.value);
+                const dt = Math.min(.08, elapsed - (this.lastLightTime ?? elapsed));
+                this.lastLightTime = elapsed;
+                const trail = light.trail.value;
+                const interactive = this.mouseClient.active && !this.reducedMotion.matches;
+                if (interactive) {
+                    const x = .5 + .5 * this.mouse.targetX;
+                    const y = .5 + .5 * this.mouse.targetY;
+                    if (light.strength.value < .001) trail.forEach(point => point.set(x, y));
+                    const follow = 1 - Math.exp(-dt * 22);
+                    trail[0].x += (x - trail[0].x) * follow;
+                    trail[0].y += (y - trail[0].y) * follow;
+                }
+                // Each point follows the previous one with a progressively longer delay.
+                for (let i = 1; i < trail.length; i++) {
+                    trail[i].lerp(trail[i-1], 1 - Math.exp(-dt / (.085 + i * .012)));
+                }
+                light.strength.value += (Number(interactive) - light.strength.value) *
+                    (1 - Math.exp(-dt * (interactive ? 7 : 2.6)));
+                light.drift.value = this.reducedMotion.matches ? 0 : elapsed * .18;
                 this.renderer.render(this.scene, this.camera);
                 this.portraitLayer?.(elapsed);
                 this.journeyLayer?.(elapsed);

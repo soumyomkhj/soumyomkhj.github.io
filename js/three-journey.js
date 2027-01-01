@@ -111,7 +111,8 @@ export function createJourneyLayer(renderer) {
                 ctx.scale(scale, scale);
                 ctx.fillStyle = '#ebd9cd';
                 ctx.fillRect(0, 0, width, height);
-                ctx.drawImage(image, image.offsetLeft, image.offsetTop, image.offsetWidth, image.offsetHeight);
+                const current = element.querySelector('img');
+                ctx.drawImage(current, current.offsetLeft, current.offsetTop, current.offsetWidth, current.offsetHeight);
                 const type = getComputedStyle(caption);
                 ctx.fillStyle = '#1a282c';
                 ctx.font = `${type.fontWeight} ${type.fontSize} ${type.fontFamily}`;
@@ -123,6 +124,7 @@ export function createJourneyLayer(renderer) {
                 motion.ready = true;
             };
             paintPaper();
+            element.addEventListener('photochange', paintPaper);
             new ResizeObserver(paintPaper).observe(element);
             document.fonts?.ready.then(paintPaper);
         }).catch(() => {});
@@ -231,6 +233,8 @@ export function createJourneyLayer(renderer) {
             const rect = photo.element.getBoundingClientRect();
             const visible = state.active === 0 && photo.ready;
             photo.paper.visible = visible;
+            photo.paper.material.opacity = photo.element.hasAttribute('data-changing')
+                ? Number(getComputedStyle(photo.element).opacity) : 1;
             photo.element.classList.toggle('has-paper-mesh', visible);
             if (!visible) return;
             photo.hover += ((photo.hovered || photo.pointerId !== null ? 1 : 0) - photo.hover) * .12;

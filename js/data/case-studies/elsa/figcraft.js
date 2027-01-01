@@ -203,6 +203,14 @@ function renderLayer(node, targets, motion, trail = '', root = false, occurrence
     }
     if (t === 'text' && node.s) {
         textLayer(node, element);
+        // Center actual glyphs independently of the exported font's measured width.
+        if ((parent?.n === 'button' && parent.h === 44 && parent.k.length === 1) ||
+            /^select one$/i.test(node.s?.trim()) && parent) {
+            Object.assign(element.style, {
+                width: px(parent.w), marginLeft: px(-m[4]),
+                textAlign: 'center', whiteSpace: 'nowrap'
+            });
+        }
         if (parent?.n === 'Frame 1171278291') element.style.whiteSpace = 'nowrap';
         if (parent?.n === 'Frame 50128550' && m[4] < 16) {
             element.style.width = px(parent.w - 52);
