@@ -1,4 +1,4 @@
-import { loadFrames, frameMarkup } from './data/case-studies/elsa/figcraft.js';
+import { loadFrames, frameMarkup } from './data/case-studies/elsa/figcraft.js?v=align';
 
 // Frame IDs and answer geometry come from the case study's lesson routes.
 const games = [

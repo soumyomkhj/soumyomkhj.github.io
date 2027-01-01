@@ -34,7 +34,7 @@
     <meta name="twitter:image" content="https://soumyomkhj.github.io/img/link.png">
 
     <!-- Unified CSS -->
-    <link rel="stylesheet" href="css/main.css?v=full-beard-all-portraits">
+    <link rel="stylesheet" href="css/main.css?v=contact-6">
     <link rel="stylesheet" href="css/case-previews.css?v=11">
 </head>
 
@@ -71,7 +71,9 @@
                 <span class="sep">|</span>
                 <a href="#projects">Projects</a>
                 <span class="sep">|</span>
-                <a href="#testimonials" class="active">Testimonials</a>
+                <a href="#testimonials">Testimonials</a>
+                <span class="sep">|</span>
+                <a href="#talk-to-me">Talk to Me</a>
             </div>
         </div>
 
@@ -229,7 +231,7 @@
                                     <img src="img/photo/Lepchajagat%201.jpg" alt="A woman holding a lantern in Lepchajagat" loading="lazy" decoding="async" draggable="false">
                                     <figcaption>Borrowed light</figcaption>
                                 </figure>
-                                <span class="journey-photo-hint" aria-hidden="true">Drag to explore</span>
+                                <span class="journey-photo-hint" aria-hidden="true">Drag and release to change a photo</span>
                                 <figure class="journey-photo" data-photo tabindex="0" role="button" aria-label="Bring photograph three forward">
                                     <img src="img/photo/SPM_6566.jpg" alt="Photograph from Soumyo’s collection" loading="lazy" decoding="async" draggable="false">
                                     <figcaption>Time, unhurried</figcaption>
@@ -286,20 +288,35 @@
                     <!-- Injected via JS -->
                 </div>
                 <div class="testim-nav">
-                    <span id="t-prev" class="testim-arrow"><svg viewBox="0 0 24 24" width="32" height="32"
+                    <button type="button" aria-label="Previous testimonial" id="t-prev" class="testim-arrow"><svg viewBox="0 0 24 24" width="32" height="32"
                             stroke="currentColor" stroke-width="1.5" fill="none">
                             <polyline points="15 18 9 12 15 6"></polyline>
-                        </svg></span>
+                        </svg></button>
                     <div class="testim-controls" id="testim-controls">
                         <!-- Injected via JS -->
                     </div>
-                    <span id="t-next" class="testim-arrow"><svg viewBox="0 0 24 24" width="32" height="32"
+                    <button type="button" aria-label="Next testimonial" id="t-next" class="testim-arrow"><svg viewBox="0 0 24 24" width="32" height="32"
                             stroke="currentColor" stroke-width="1.5" fill="none">
                             <polyline points="9 18 15 12 9 6"></polyline>
-                        </svg></span>
+                        </svg></button>
                 </div>
             </section>
 
+            <section id="talk-to-me" aria-labelledby="contact-title">
+                <div class="contact-content">
+                    <div class="contact-portrait" aria-hidden="true">
+                        <img src="img/face/Face.png" alt="">
+                        <img src="img/face/glass_8.webp" alt="">
+                    </div>
+                    <h2 id="contact-title">Talk to <span>Me<svg viewBox="0 0 120 16" aria-hidden="true">
+                        <path pathLength="1" d="M3 12 Q52 0 116 6 Q70 6 37 14"/>
+                    </svg></span></h2>
+                    <div class="contact-actions">
+                        <a class="view-btn" href="https://www.linkedin.com/in/soumyomkhj/" target="_blank" rel="noopener">Connect on LinkedIn <span>→</span></a>
+                        <a class="contact-secondary" href="https://www.behance.net/soumyomkhj" target="_blank" rel="noopener">Behance <span>↗</span></a>
+                    </div>
+                </div>
+            </section>
         </main>
     </div>
 
@@ -321,7 +338,7 @@
 
     <!-- Data and Application Logic -->
     <script src="js/data.js" defer></script>
-    <script src="js/app.js?v=full-beard" defer></script>
+    <script src="js/app.js?v=print-deck" defer></script>
     <script src="js/smooth-scroll.js" defer></script>
 
 </body>

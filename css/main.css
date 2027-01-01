@@ -1628,18 +1628,21 @@ main {
     gap: 20px;
 }
 
-.testim-controls span {
-    width: 30px;
-    height: 2px;
-    background: rgba(235, 217, 205, 0.3);
-    display: inline-block;
+.testim-controls button {
+    width: 34px;
+    height: 44px;
+    padding: 0;
+    border: 0;
     cursor: pointer;
-    transition: 0.3s;
+    background: linear-gradient(var(--fg),var(--fg)) left center / 0% 3px no-repeat,
+                linear-gradient(var(--frame-color),var(--frame-color)) center / 100% 3px no-repeat;
 }
-
-
-.testim-controls span.active {
-    background: #ebd9cd;
+.testim-controls button.active {
+    animation: testimonial-fill 15s linear forwards paused;
+}
+.testim-controls.playing button.active { animation-play-state: running; }
+@keyframes testimonial-fill {
+    to { background-size: 100% 3px, 100% 3px; }
 }
 
 @media (max-width: 1024px) {
@@ -1846,7 +1849,7 @@ main {
         gap: 8px;
     }
 
-    .testim-controls span {
+    .testim-controls button {
         width: 16px;
     }
 
@@ -1961,18 +1964,6 @@ main {
         stroke: var(--fg);
     }
 
-    .resume-trigger {
-        position: absolute;
-        right: 0;
-        bottom: 0;
-        width: 48px;
-        height: 48px;
-    }
-
-    .resume-trigger svg {
-        width: 26px;
-        height: 26px;
-    }
 
 }
 
@@ -2058,4 +2049,96 @@ main {
     font-family: inherit;
     cursor: pointer;
     letter-spacing: 0.5px;
+}
+
+button.testim-arrow {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    min-height: 44px;
+}
+#talk-to-me {
+    overflow: clip;
+    view-timeline-name: --contact;
+    border-top: 1px solid var(--frame-color);
+}
+
+/* Cancel the scroll displacement while the section uncovers the footer. */
+@supports (animation-timeline: view()) {
+    .contact-content {
+        animation: hold-contact linear both;
+        animation-timeline: --contact;
+        animation-range: entry 0% entry 100%;
+    }
+    @keyframes hold-contact {
+        from { transform: translateY(calc(-100% - 1px)); }
+        to { transform: translateY(0); }
+    }
+}
+
+.contact-content {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    min-height: 46svh;
+    padding: 26px 12px;
+}
+.contact-portrait {
+    position: relative;
+    width: clamp(64px, 13svh, 132px);
+    aspect-ratio: 1;
+    transform: rotate(-6deg);
+}
+.contact-portrait img { width: 100%; position: absolute; inset: 0; }
+#contact-title {
+    margin: 8px 0 clamp(22px, 4svh, 42px);
+    font-size: clamp(36px, min(10vw, 9svh), 88px);
+    font-weight: 600;
+    letter-spacing: -.055em;
+    line-height: 1.06;
+}
+#contact-title span { position: relative; }
+#contact-title svg {
+    position: absolute;
+    width: 110%;
+    left: -3%;
+    bottom: -.08em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+}
+.contact-actions { display: flex; align-items: center; gap: 24px; }
+.contact-actions a { text-decoration: none; font-family: inherit; }
+.contact-actions .view-btn:is(:hover,:focus-visible) { background: var(--fg); color: var(--bg); }
+.contact-secondary { padding: 12px 0; color: inherit; font-weight: 500; }
+.contact-secondary:hover { text-decoration: underline; }
+@media (prefers-reduced-motion: no-preference) {
+    .contact-actions span { display: inline-block; transition: transform .2s; }
+    .contact-actions a:hover span { transform: translateX(3px); }
+}
+@media (max-width: 680px) {
+    .testim-controls button { width: clamp(15px, 5vw, 26px); }
+    .testim-nav { gap: 10px; }
+    .contact-actions { gap: 14px; font-size: .92rem; }
+    .contact-actions .view-btn { padding-inline: 12px; }
+}
+@media (max-width: 380px) {
+    .contact-actions { flex-direction: column; gap: 0; }
+}
+
+@media (min-width: 1025px) {
+    .contact-content {
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        justify-items: start;
+        column-gap: 2vw;
+        padding-inline: min(7vw, 120px);
+        min-height: clamp(220px, 32svh, 380px);
+    }
+    .contact-portrait { width: clamp(106px, 10vw, 180px); }
+    #contact-title { margin: 0; font-size: min(6.3vw, 120px); }
+    .contact-actions { gap: clamp(20px, 2.4vw, 44px); }
 }
